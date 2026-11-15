@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>かおマップ｜顔のセルフケア動画集</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f1ea; --paper:#fffdf9; --ink:#2f2a26; --sub:#7a6f66; --line:#e6ddd2;
+  --body:#efe4d6; --body-edge:#d9c8b4; --hov:#f6c9a8; --sel:#e0794f; --sel-ink:#fff;
+  --sage:#5f8b74; --sage-soft:#e3eee7; --chip:#f1e9df;
+  --t-acu:#5f8b74; --t-release:#c9634a; --t-train:#4f74a8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif}
+button{font-family:inherit;cursor:pointer}
+header{padding:22px 24px 8px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 20px}
+header h1{margin:0;font-size:26px;font-weight:900;letter-spacing:.02em}
+header h1 small{display:block;font-size:12px;font-weight:700;color:var(--sage);letter-spacing:.12em;margin-bottom:2px}
+header p{margin:0;color:var(--sub);font-size:13px}
+header a{color:var(--sage)}
+.wrap{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:20px;padding:12px 24px 40px;align-items:start}
+@media (max-width:860px){.wrap{grid-template-columns:1fr;padding:10px 12px 40px}header{padding:16px 14px 4px}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px}
+.mapcard{position:sticky;top:12px;padding:14px 14px 12px}
+@media (max-width:860px){.mapcard{position:static}}
+.maphead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.maphead b{font-size:14px}
+.maphead span{font-size:12px;color:var(--sub)}
+svg.body{width:100%;height:auto;display:block}
+.rg{fill:var(--body);stroke:var(--body-edge);stroke-width:1.4;transition:fill .15s;cursor:pointer}
+.rg:hover,.rg.hov{fill:var(--hov)}
+.rg.sel{fill:var(--sel);stroke:#b95634}
+.rg.none{cursor:default;fill:#f3ede6}
+.fig-label{font-size:12px;fill:var(--sub);text-anchor:middle;font-weight:700}
+.badge{pointer-events:none}
+.badge circle{fill:#fff;stroke:var(--body-edge)}
+.badge text{font-size:9.5px;font-weight:700;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.rg.sel + .badge circle{stroke:#b95634}
+.regionlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.rbtn{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:5px 10px;font-size:12.5px;color:var(--ink)}
+.rbtn em{font-style:normal;color:var(--sub);margin-left:3px;font-size:11px}
+.rbtn:hover{border-color:var(--sel)}
+.rbtn.sel{background:var(--sel);border-color:var(--sel);color:#fff}
+.rbtn.sel em{color:#ffe3d6}
+.panel{padding:16px 18px}
+.title-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:10px}
+.title-row h2{margin:0;font-size:22px;font-weight:900}
+.title-row .count{color:var(--sub);font-size:13px}
+.title-row .clear{margin-left:auto;border:none;background:none;color:var(--sage);font-size:13px;text-decoration:underline}
+.filters{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.frow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.frow .lbl{font-size:11.5px;color:var(--sub);width:66px;flex:none;font-weight:700}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px;color:var(--ink)}
+.chip.on{color:#fff;border-color:transparent;background:var(--sage)}
+.chip[data-type=acu].on{background:var(--t-acu)}
+.chip[data-type=release].on{background:var(--t-release)}
+.chip[data-type=train].on{background:var(--t-train)}
+.chip.src{display:inline-flex;align-items:center;gap:5px}
+.chip.src i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.chip.src em{font-style:normal;color:var(--sub);font-size:11px}
+.chip.src.on{background:var(--c)}
+.chip.src.on i{background:#fff}.chip.src.on em{color:#fff;opacity:.85}
+.srcline{font-size:11.5px;color:var(--sub);display:flex;align-items:center;gap:5px}
+.srcline i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.face-skin{fill:#fbf6ef;stroke:var(--body-edge);stroke-width:1.4}
+.srclist{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px}
+.srclist a{color:var(--sage)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools input{flex:1;min-width:180px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit;font-size:14px;background:#fff}
+.tools select{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;font-size:13px;background:#fff}
+.pick{border:none;background:var(--ink);color:#fff;border-radius:12px;padding:9px 14px;font-size:13px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.v{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;padding:0;display:flex;flex-direction:column;color:inherit}
+.v:hover{border-color:var(--sel);box-shadow:0 4px 14px rgba(120,80,50,.12)}
+.thumb{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#efe4d6,#e3eee7);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .ph{font-size:12px;color:var(--sub);padding:0 12px;text-align:center;line-height:1.5}
+.dur{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.72);color:#fff;font-size:11px;padding:1px 6px;border-radius:6px;font-weight:700}
+.vb{padding:9px 11px 11px;display:flex;flex-direction:column;gap:7px;flex:1}
+.vt{font-size:13.5px;line-height:1.45;font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto}
+.tag{font-size:10.5px;padding:1px 7px;border-radius:999px;background:var(--chip);color:var(--sub)}
+.tag.t{color:#fff}
+.tag.t.acu{background:var(--t-acu)}.tag.t.release{background:var(--t-release)}.tag.t.train{background:var(--t-train)}
+.more{display:block;margin:16px auto 0;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 22px;font-size:13px}
+.empty{color:var(--sub);padding:30px 0;text-align:center}
+/* player */
+.modal{position:fixed;inset:0;background:rgba(30,22,16,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.open{display:flex}
+.mbox{background:var(--paper);border-radius:18px;width:min(900px,100%);max-height:94vh;overflow:auto}
+.mplayer{aspect-ratio:16/9;background:#000;border-radius:18px 18px 0 0;overflow:hidden;position:relative}
+.mplayer iframe{width:100%;height:100%;border:0;display:block}
+.mplayer .ext{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;text-align:center;padding:20px;background:linear-gradient(135deg,#5f8b74,#e0794f)}
+.mplayer .ext img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35}
+.mplayer .ext a{position:relative;background:#fff;color:var(--ink);text-decoration:none;font-weight:900;padding:12px 22px;border-radius:999px;font-size:15px}
+.mplayer .ext p{position:relative;margin:0;font-size:12.5px;opacity:.9}
+.minfo{padding:14px 18px 18px}
+.minfo h3{margin:0 0 8px;font-size:17px;line-height:1.5}
+.mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.mrow a{color:var(--sage);font-size:13px}
+.close{border:none;background:var(--chip);border-radius:10px;padding:7px 14px;font-size:13px}
+.related{margin-top:14px}
+.related b{font-size:12.5px;color:var(--sub)}
+.related .rl{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.related button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;text-align:left;font-size:12.5px;display:flex;justify-content:space-between;gap:10px}
+.related button span:last-child{color:var(--sub);flex:none}
+footer{padding:0 24px 30px;color:var(--sub);font-size:11.5px;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <h1><small>SELF-CARE FACE MAP</small>かおマップ　顔のセルフケア動画集</h1>
+  <p>顔の気になるところをタップすると、指圧・ほぐし・トレーニングの動画が出てきます（<span id="total"></span>本／出典チャンネルで切り替えできます）</p>
+</header>
+<div class="wrap">
+  <section class="card mapcard" aria-label="かおマップ">
+    <div class="maphead"><b>部位を選ぶ</b><span>数字は動画の本数</span></div>
+    <svg class="body" viewBox="60 20 300 450" id="map" role="group"></svg>
+    <div class="regionlist" id="rlist"></div>
+  </section>
+  <section class="card panel">
+    <div class="title-row"><h2 id="ptitle">顔ぜんぶ</h2><span class="count" id="pcount"></span><button class="clear" id="clear" hidden>選択を解除</button></div>
+    <div class="filters">
+      <div class="frow"><span class="lbl">ケアの種類</span><div id="types" class="frow"></div></div>
+      <div class="frow"><span class="lbl">お悩み</span><div id="scenes" class="frow"></div></div>
+      <div class="frow"><span class="lbl">出典</span><div id="srcs" class="frow"></div></div>
+      <div class="tools">
+        <input id="q" type="search" placeholder="キーワードで探す（例：ほうれい線、ツボ、舌トレ）">
+        <select id="len"><option value="">長さ：すべて</option><option value="0-300">5分以内</option><option value="300-600">5〜10分</option><option value="600-1200">10〜20分</option><option value="1200-99999">20分以上</option></select>
+        <select id="sort"><option value="new">標準（指圧→トレーニング）</option><option value="short">短い順</option><option value="long">長い順</option></select>
+        <button class="pick" id="pick">今日のひとつ</button>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <button class="more" id="more" hidden>もっと見る</button>
+  </section>
+</div>
+<footer>部位・種類・お悩みは動画タイトルから自動で分類しています。動画の効果・効能は各発信者の説明によるもので、本ページが保証するものではありません。痛みや違和感があるときは無理をせず、医療機関に相談してください。動画の著作権は各権利者に帰属し、本ページはリンク・埋め込みによる紹介のみを行います。データ取得日：2026-11-15
+<ul class="srclist" id="srclist"></ul></footer>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+    <div class="mplayer" id="mplayer"></div>
+    <div class="minfo">
+      <h3 id="mtitle"></h3>
+      <div class="tags" id="mtags"></div>
+      <div class="mrow" style="margin-top:10px"><a id="mlink" href="#" target="_blank" rel="noopener">YouTubeで開く ↗</a><button class="close" id="mclose">閉じる</button></div>
+      <div class="related" id="related"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {"meta":{"regions":[{"k":"scalp","n":"頭・こめかみ"},{"k":"forehead","n":"おでこ・眉間"},{"k":"eye","n":"目・まぶた"},{"k":"nose","n":"鼻・鼻の下"},{"k":"cheek","n":"頬・ほうれい線"},{"k":"mouth","n":"口元・口角"},{"k":"jaw","n":"あご・フェイスライン"},{"k":"ear","n":"耳"},{"k":"neck","n":"首・デコルテ"},{"k":"whole","n":"顔全体"}],"types":[{"k":"acu","n":"指圧・ツボ押し"},{"k":"release","n":"ほぐし・マッサージ"},{"k":"train","n":"トレーニング"}],"concerns":["たるみ","ほうれい線","二重あご","むくみ・小顔","シワ","目の疲れ・クマ","食いしばり・エラ","頭痛・首こり"],"sources":[{"k":"mamada","n":"【表情筋研究家】間々田佳子公式チャンネル","s":"間々田佳子","url":"https://www.youtube.com/@coreface","col":"#4f74a8"},{"k":"sakurai","n":"美顔筋トレ櫻井亜希子","s":"櫻井亜希子","url":"https://www.youtube.com/@%E7%BE%8E%E9%A1%94%E7%AD%8B%E3%83%88%E3%83%AC%E6%AB%BB%E4%BA%95%E4%BA%9C%E5%B8%8C%E5%AD%90","col":"#8a63a8"},{"k":"totsuka","n":"戸塚哲春の卵顔トレーニング","s":"戸塚哲春","url":"https://www.youtube.com/@totsuka125","col":"#3f8f9a"},{"k":"yuka","n":"ユカサン【若返る 顔ヨガ】","s":"ユカサン","url":"https://www.youtube.com/@faceyoga2888","col":"#c2578c"},{"k":"uchiyama","n":"美容整体のうちやま先生。【プラスフィール】","s":"うちやま先生","url":"https://www.youtube.com/@biyouseitai-uchiyama","col":"#c9634a"},{"k":"appear","n":"美容整体アピアランスTV","s":"アピアランスTV","url":"https://www.youtube.com/@AppearanceTV","col":"#b5832f"},{"k":"sakiyama","n":"鍼灸師さきやまのツボ押しセルフケア","s":"鍼灸師さきやま","url":"https://www.youtube.com/@sakiyama-tubo","col":"#5f8b74"},{"k":"maeda","n":"前田のまいにちセルフケア！by GronG","s":"前田","url":"https://www.youtube.com/@selfcare_maeda","col":"#6b7a4a"},{"k":"others","n":"鍼灸・指圧ほか各チャンネル（1〜3本ずつ）","s":"鍼灸・指圧ほか","url":"","col":"#7a6f66"}]},"videos":[{"id":"kik4CRVEaKA","t":"『美容鍼灸師が教える　5歳若返る　「顔ツボ」1分マッサージ』手のひら美eauty","d":"25:13","s":1513,"u":"others","r":["whole"],"y":["acu","release"],"c":[],"o":0,"h":"上田隆勇"},{"id":"nJDKlQlO_LQ","t":"【顔ツボ】ほうれい線、顔の浮腫み解消","d":"11:01","s":661,"u":"others","r":["cheek"],"y":["acu"],"c":["ほうれい線"],"o":1,"h":"はなもも美容セルフケア道場"},{"id":"152M_zRePbc","t":"【頭痛もスッキリ❣️】リフトアップのツボ12選で若返りもバッチリ❣️NHKトリセツショーで話題の３分ルーティン‼️","d":"14:12","s":852,"u":"others","r":["scalp"],"y":["acu","train"],"c":["たるみ","頭痛・首こり"],"o":2,"h":"50代60代からの簡単若返り"},{"id":"M0yDZjpPtfs","t":"【美顔】表情が柔らかくなる！顔のマッサージ【眉間のシワはいかん！】 世界の指圧師KEN","d":"11:15","s":675,"u":"others","r":["forehead"],"y":["acu","release"],"c":["シワ"],"o":3,"h":"世界の指圧師KENセラピスト応援チャンネル"},{"id":"uTrqw5gf3kg","t":"顔のツボ指圧","d":"3:44","s":224,"u":"others","r":["whole"],"y":["acu"],"c":[],"o":4,"h":"Koji Nishida"},{"id":"hkOglBKBWx0","t":"【美顔ツボ】くすみ、ほうれい線対策に。顔のツボ押し回復術","d":"4:58","s":298,"u":"others","r":["cheek"],"y":["acu"],"c":["ほうれい線"],"o":5,"h":"ハーバー研究所"},{"id":"-v6ojd7Uulo","t":"お顔のツボ押し　たるみ､ほうれい線に","d":"2:46","s":166,"u":"others","r":["cheek"],"y":["acu"],"c":["たるみ","ほうれい線"],"o":6,"h":"machikotsukun"},{"id":"hVz9w1XLbJU","t":"【3分30秒】1日1回！ツボ刺激ですっきり小顔と理想のフェイスラインを手に入れろ！","d":"4:27","s":267,"u":"others","r":["jaw","whole"],"y":["acu"],"c":["むくみ・小顔"],"o":7,"h":"夜艶-yotsuya-"},{"id":"HoldqienwGE","t":"小顔に効果的なツボ②「下関」","d":"4:14","s":254,"u":"others","r":["whole"],"y":["acu"],"c":["むくみ・小顔"],"o":8,"h":"リタジネン式 ツボ指圧"},{"id":"8iSpQFfSGSo","t":"顔のむくみに効くツボ　『頬車をセルフマッサージ』 　美顔　小顔","d":"3:20","s":200,"u":"others","r":["cheek","whole"],"y":["acu","release"],"c":["むくみ・小顔"],"o":9,"h":"リタジネン式 ツボ指圧"},{"id":"RHtMG8dv2oA","t":"【ほうれい線 消す方法 ツボ】ほうれい線、指２本と運動で改善！！毎日すれば、かなりの効果！！","d":"5:39","s":339,"u":"others","r":["cheek"],"y":["acu","train"],"c":["ほうれい線"],"o":10,"h":"鍼灸やわらぎ菴"},{"id":"_8WQxYscceE","t":"即効性！ほうれい線を解消するツボ押し「う」「き」エクササイズ！若返りトレーニング！リフトアップ！ 1","d":"6:02","s":362,"u":"others","r":["cheek"],"y":["acu","train"],"c":["たるみ","ほうれい線"],"o":11,"h":"よしなり | アンチエイジング"},{"id":"JmwEBIQnBFM","t":"ほうれい線を消す・解消するツボ押し！若返りエクササイズ！","d":"4:42","s":282,"u":"others","r":["cheek"],"y":["acu","train"],"c":["ほうれい線"],"o":12,"h":"よしなり | アンチエイジング"},{"id":"2slEzYQOM9E","t":"【ほうれい線 ツボ】その効果とマッサージ法","d":"8:54","s":534,"u":"others","r":["cheek"],"y":["acu","release"],"c":["ほうれい線"],"o":13,"h":"40代からの若見えCh"},{"id":"Y-HjoeLIT08","t":"誰でも簡単！ほうれい線に効くツボ大公開！！","d":"5:13","s":313,"u":"others","r":["cheek"],"y":["acu"],"c":["ほうれい線"],"o":14,"h":"イーエックス鍼灸院・整体サロンEX"},{"id":"lQXqfFUEfGw","t":"ほうれい線に効くツボ2選！","d":"2:27","s":147,"u":"others","r":["cheek"],"y":["acu"],"c":["ほうれい線"],"o":15,"h":"福岡中国鍼灸院 はこしま医針堂"},{"id":"LoWafWDAaX4","t":"【セルフケア】ほうれい線をなくすツボ押し","d":"4:59","s":299,"u":"others","r":["cheek"],"y":["acu"],"c":["ほうれい線"],"o":16,"h":"整体・マッサージ ＴＶ"},{"id":"g6CWrZVyeIA","t":"眼精疲労に効くツボ!目の疲れ/疲れ目/頭痛をとる効果抜群マッサージ【1日目】","d":"9:38","s":578,"u":"others","r":["scalp","eye"],"y":["acu","release"],"c":["目の疲れ・クマ","頭痛・首こり"],"o":17,"h":"ソワンアイクリニック院長 ヨシユキ"},{"id":"zjBSmwgC4_o","t":"目の疲れをにすぐ治すツボマッサージ!眼精疲労や頭痛、首肩こりもとるセルフケア【２日目】","d":"9:46","s":586,"u":"others","r":["scalp","eye","neck"],"y":["acu","release"],"c":["目の疲れ・クマ","頭痛・首こり"],"o":18,"h":"ソワンアイクリニック院長 ヨシユキ"},{"id":"ExNMB7r6Svk","t":"疲れ目にすぐ効くツボマッサージ!眼精疲労や頭痛、首肩こりもとるセルフケア【３日目】","d":"9:05","s":545,"u":"others","r":["scalp","eye","neck"],"y":["acu","release"],"c":["目の疲れ・クマ","頭痛・首こり"],"o":19,"h":"ソワンアイクリニック院長 ヨシユキ"},{"id":"lXznBfz4wdY","t":"疲れ目にきくツボ3選！すぐできるようにわかりやすく解説！","d":"8:14","s":494,"u":"others","r":["eye"],"y":["acu"],"c":["目の疲れ・クマ"],"o":20,"h":"眼科医 有田玲子先生のドライアイ診察室"},{"id":"btXv5GZly78","t":"【目の疲れ 眼精疲労 ツボ】目の疲れ、つぼ押しと運動で改善！！毎日すれば、かなりの効果！！","d":"5:21","s":321,"u":"others","r":["eye"],"y":["acu","train"],"c":["目の疲れ・クマ"],"o":21,"h":"鍼灸やわらぎ菴"},{"id":"0lo-ZVgVzkY","t":"目の疲れを解消ＮＯ．１　ツボ押しですっきり","d":"7:36","s":456,"u":"others","r":["eye"],"y":["acu"],"c":["目の疲れ・クマ"],"o":22,"h":"ひふみ整体"},{"id":"CSJyAOp92IE","t":"【眼精疲労 頭痛 ツボ】目の疲れや頭痛解消のツボの押し方！","d":"4:57","s":297,"u":"others","r":["scalp","eye"],"y":["acu"],"c":["目の疲れ・クマ","頭痛・首こり"],"o":23,"h":"京都西京鍼灸整骨院"},{"id":"BeMmQa3HOXg","t":"【眼精疲労】簡単セルフケア①ツボ押し編","d":"8:31","s":511,"u":"others","r":["eye"],"y":["acu"],"c":["目の疲れ・クマ"],"o":24,"h":"お灸で健康チャンネル"},{"id":"aTDBa7IOCAk","t":"目の疲れに効くツボの押し方！！","d":"5:01","s":301,"u":"others","r":["eye"],"y":["acu"],"c":["目の疲れ・クマ"],"o":25,"h":"TOYOどうでしょう【東洋医療公式チャンネル】"},{"id":"dtM4mZ3Vy6A","t":"眼精疲労解消！ツボ押し・マッサージ　隙間時間で短時間で簡単に出来る！","d":"6:55","s":415,"u":"others","r":["eye"],"y":["acu","release"],"c":["目の疲れ・クマ"],"o":26,"h":"ヘルスケア治療院"},{"id":"Nqx0WBQHZxU","t":"【目の疲れを解消】顔にある効果的な4つのツボを！","d":"7:41","s":461,"u":"sakiyama","r":["eye"],"y":["acu"],"c":["目の疲れ・クマ"],"o":27},{"id":"aEH30FoalyM","t":"【目の疲れを改善】自分でツボを押す際のポイントをご紹介！からだと心も軽くなる、簡単ツボ押しセルフケアをご紹介します！","d":"5:20","s":320,"u":"sakiyama","r":["eye"],"y":["acu"],"c":["目の疲れ・クマ"],"o":28},{"id":"U-CvglUv9Vk","t":"かみ合わせ異常は顎関節症・片頭痛の原因に。ツボ押しで解消へ","d":"7:42","s":462,"u":"sakiyama","r":["scalp","jaw"],"y":["acu"],"c":["食いしばり・エラ","頭痛・首こり"],"o":29},{"id":"TijAexb1ygw","t":"自律神経を整える簡単ツボ押しで、片頭痛も解消へ！！","d":"10:46","s":646,"u":"sakiyama","r":["scalp"],"y":["acu"],"c":["頭痛・首こり"],"o":30},{"id":"E68tLI0SrFE","t":"自律神経を整える方法！あのツボで辛い頭痛を簡単・手軽に解消！","d":"9:43","s":583,"u":"sakiyama","r":["scalp"],"y":["acu"],"c":["頭痛・首こり"],"o":31},{"id":"TsTdx5etb_E","t":"ストレートネックとスマホ首、症状悪化の前にこのツボを押して下さい！","d":"20:09","s":1209,"u":"sakiyama","r":["neck"],"y":["acu","train"],"c":["頭痛・首こり"],"o":32},{"id":"_gvi63S82A8","t":"【顔つぼ完全版】16種のツボ押しで顔のコリをほぐして若返る【小顔・たるみ・むくみ解消】","d":"29:33","s":1773,"u":"yuka","r":["whole"],"y":["acu","release"],"c":["たるみ","むくみ・小顔"],"o":33},{"id":"ygAG6zQ4A_o","t":"【即効性アリ】顔のたるみがギュンギュン上がる！若返るツボマッサージ✨","d":"9:29","s":569,"u":"yuka","r":["whole"],"y":["acu","release"],"c":["たるみ"],"o":34},{"id":"CVWXcXglhMg","t":"【永久保存版】老け顔解消！シミ・シワはこれが原因！9歳は若返る「顔の反射区マッサージ」ほうれい線・おでこのシワ・目のシワ全部これで解消！","d":"6:09","s":369,"u":"appear","r":["forehead","eye","cheek","whole"],"y":["acu","release"],"c":["ほうれい線","シワ"],"o":35},{"id":"dQPy2hLjoXg","t":"【目のたるみ・目のしわ・眼精疲労】全ての原因は意外な所にあった！疲れ目のツボ！寝る前にほぐすと目の周りが若返る！","d":"5:59","s":359,"u":"appear","r":["eye"],"y":["acu","release"],"c":["たるみ","シワ","目の疲れ・クマ"],"o":36},{"id":"oYxU0YUtNf0","t":"胸鎖乳突筋の鍛え方｜フェイスラインや首まわりをスッキリ【4分間】","d":"4:32","s":272,"u":"maeda","r":["jaw","neck"],"y":["train"],"c":["頭痛・首こり"],"o":37},{"id":"IJCJ_yQAAN4","t":"眼精疲労対策ストレッチ【6分間】","d":"7:25","s":445,"u":"maeda","r":["eye"],"y":["release","train"],"c":["目の疲れ・クマ"],"o":38},{"id":"JJQHOhB9pf4","t":"つらい肩こりと頭痛をどうにかしたい！一緒に肩まわりほぐしとストレッチ【6分間】","d":"7:22","s":442,"u":"maeda","r":["scalp"],"y":["release","train"],"c":["頭痛・首こり"],"o":39},{"id":"Ksp4ZxPua94","t":"胸鎖乳突筋のストレッチ｜首まわりをスッキリ【8分間】","d":"9:10","s":550,"u":"maeda","r":["neck"],"y":["release","train"],"c":["頭痛・首こり"],"o":40},{"id":"_brVkmvCHq4","t":"首まわりをふわふわに｜コリをほぐすストレッチ【7分間】","d":"8:07","s":487,"u":"maeda","r":["neck"],"y":["release","train"],"c":["頭痛・首こり"],"o":41},{"id":"vsoYGmMMGdA","t":"【二重アゴ改善】30秒×6ステップでアゴラインすっきり！【コアフェイストレーニング】","d":"5:13","s":313,"u":"mamada","r":["jaw"],"y":["train"],"c":["二重あご"],"o":42},{"id":"ACaATYIDZVA","t":"【ゴルゴライン 改善】Q.ゴルゴラインを目立たなくする方法が知りたいです【顔のお悩み相談室】","d":"10:19","s":619,"u":"mamada","r":["eye","cheek"],"y":["train"],"c":["ほうれい線"],"o":43},{"id":"VTnWy9ePZI4","t":"【目の下のたるみ 消す方法】Q.目の下のたるみが気になります。自分でケアする方法が知りたいです【顔のお悩み相談室】","d":"10:40","s":640,"u":"mamada","r":["eye"],"y":["train"],"c":["たるみ"],"o":44},{"id":"4APhzrqmkEU","t":"【おでこのシワ 改善】Q.おでこのシワが気になって前髪を上げることができません【顔のお悩み相談室】","d":"6:05","s":365,"u":"mamada","r":["forehead"],"y":["train"],"c":["シワ"],"o":45},{"id":"MAkAHtnuzJM","t":"【鼻を小さくする方法】Q.鼻が横に広がって大きくなってきたのが気になります…【顔のお悩み相談室】","d":"6:04","s":364,"u":"mamada","r":["nose"],"y":["train"],"c":[],"o":46},{"id":"pzVkhfB9Taw","t":"【笑顔の作り方】練習次第で笑顔は変わる！口角も印象も上がる笑顔トレーニング","d":"5:09","s":309,"u":"mamada","r":["mouth"],"y":["train"],"c":[],"o":47},{"id":"Y0YV_YZvVcA","t":"【梅干しジワ 改善】アゴのボコボコ凹凸解消！「梅干しジワ」にサヨナラしてアゴ周りをすっきりさせる方法3選","d":"5:32","s":332,"u":"mamada","r":["jaw"],"y":["train"],"c":["シワ"],"o":48},{"id":"_HF7Orxf-VE","t":"【ブルドッグ顔 改善】たるみをスッキリ引き上げ【顔のお悩み相談室】","d":"6:04","s":364,"u":"mamada","r":["jaw"],"y":["train"],"c":["たるみ"],"o":49},{"id":"MY3uTZJ4PE0","t":"【鼻の下 短くする方法】老け顔改善！伸びてきた鼻の下を自力で短くする方法【顔のお悩み相談室】","d":"7:49","s":469,"u":"mamada","r":["nose","whole"],"y":["train"],"c":[],"o":50},{"id":"FWceXaW5iUI","t":"【眼精疲労改善】ドライアイにも！たった1分で目の疲れを取る方法【顔のお悩み相談室】","d":"5:42","s":342,"u":"mamada","r":["eye"],"y":["train"],"c":["目の疲れ・クマ"],"o":51},{"id":"qz7W9DYGsw4","t":"【顔痩せ2分】明けましておめでとう！最強小顔ダンス♪ 新年バージョン【フェイアップダンス】","d":"8:07","s":487,"u":"mamada","r":["whole"],"y":["train"],"c":["むくみ・小顔"],"o":52},{"id":"LRGj2EmAIOo","t":"【顔のむくみ解消】暴飲暴食も怖くない！手っ取り早く顔のむくみをとる方法【フェスアップダンス】","d":"7:01","s":421,"u":"mamada","r":["whole"],"y":["train"],"c":["むくみ・小顔"],"o":53},{"id":"I92gjdPmP00","t":"【小顔】体重より見た目が大事！ たった2分の最強小顔ダンス【フェイスアップダンス】","d":"4:29","s":269,"u":"mamada","r":["eye","whole"],"y":["train"],"c":["むくみ・小顔"],"o":54},{"id":"pFY-PCW8ARQ","t":"【ほうれい線 改善】たった1分！クリスマスソングに合わせてほうれい線ケア【フェイスアップダンス】","d":"5:43","s":343,"u":"mamada","r":["cheek"],"y":["train"],"c":["ほうれい線"],"o":55},{"id":"t4-XnXhGTtM","t":"【顔のたるみ 改善】料理をしながら表情筋を鍛えてみた【10分ながら顔トレ20選】","d":"10:53","s":653,"u":"mamada","r":["whole"],"y":["train"],"c":["たるみ"],"o":56},{"id":"jVC6hlJcIpM","t":"【老け顔 改善】一瞬でマイナス10歳顔！手っ取り早く若く見せる方法【顔のお悩み相談室】","d":"9:13","s":553,"u":"mamada","r":["whole"],"y":["train"],"c":[],"o":57},{"id":"TkMnxQ12V3I","t":"【首のしわ 改善】首のしわを増やす一番の原因は◯◯！ お金をかけずに「きれいな首」を手に入れる方法をお伝えします【顔のお悩み相談室】","d":"8:28","s":508,"u":"mamada","r":["neck"],"y":["train"],"c":["シワ"],"o":58},{"id":"WjKJTHtOlPw","t":"【目尻のシワ 改善】超簡単！「目尻開け〜ニコッ」で目尻のシワ改善【顔のお悩み相談室】","d":"8:00","s":480,"u":"mamada","r":["eye"],"y":["train"],"c":["シワ"],"o":59},{"id":"ENYsDKlHSVQ","t":"【小顔になる 方法】超カンタン「ウーニートレ」で顔をシュッと引き締めよう！小顔になる方法伝授！【フェイスアップダンス】","d":"8:33","s":513,"u":"mamada","r":["whole"],"y":["train"],"c":["むくみ・小顔"],"o":60},{"id":"Mp3LQuDW5kQ","t":"【眉間のシワ 改善】簡単ケアで眉間の緊張を緩めよう！【顔のお悩み相談室】","d":"9:04","s":544,"u":"mamada","r":["forehead"],"y":["train"],"c":["シワ"],"o":61},{"id":"O4-7ebgMXw0","t":"【目の下のクマ 改善方法】目の下も筋トレしましょう！【顔のお悩み相談室】","d":"6:02","s":362,"u":"mamada","r":["eye"],"y":["train"],"c":["目の疲れ・クマ"],"o":62},{"id":"99PdDBZhWps","t":"【ほうれい線  改善トレーニング】笑顔でも脱力顔でも現れる縦の線「ほうれい線」の改善方法【ままだ式顔トレ】","d":"5:32","s":332,"u":"mamada","r":["cheek","mouth"],"y":["train"],"c":["ほうれい線"],"o":63},{"id":"5nRJPjcuyhU","t":"【額 シワ改善方法】額のシワに悩むまゆみさんに額のシワ改善方法を伝授！どこまで額のシワが改善できるかお楽しみに【ままだ式顔トレ】","d":"8:30","s":510,"u":"mamada","r":["forehead"],"y":["train"],"c":["シワ"],"o":64},{"id":"5JgA38mS-cQ","t":"【目を大きく する方法】目 大きく する方法が気になる方必見。目から息くイメージで目 大きく","d":"4:51","s":291,"u":"mamada","r":["eye"],"y":["train"],"c":[],"o":65},{"id":"jBHVqHd7wJQ","t":"【頬のたるみ 改善】頬のたるみ改善トレーニングです。STOPあご笑いで頬のたるみを改善する方法をお伝えします","d":"5:03","s":303,"u":"mamada","r":["cheek","jaw"],"y":["train"],"c":["たるみ"],"o":66},{"id":"j4R3pO4twkw","t":"【顔のたるみ 改善】STOPブルドッグ顔！たった3分♪ 音楽に合わせて顔を動かすだけ！顔のたるみがシュッと改善するフェイスアップダンス","d":"7:26","s":446,"u":"mamada","r":["jaw","whole"],"y":["train"],"c":["たるみ"],"o":67},{"id":"tlA7FEghs-U","t":"【口元の縦じわ 改善方法】ンン〜ホ唇ふわっで 口元の縦じわ 改善","d":"7:29","s":449,"u":"mamada","r":["mouth"],"y":["train"],"c":["シワ"],"o":68},{"id":"yd89r0_BOZE","t":"【二重あご 改善】二重あごを改善するための顔のトレーニング！二重あごを改善する舌筋プッシュUPで、あご下のもたつきをスッキリ改善させましょう","d":"7:14","s":434,"u":"mamada","r":["mouth","jaw"],"y":["train"],"c":["二重あご"],"o":69},{"id":"DlBVG7NY1qM","t":"【永久保存版】もっと頬を高く！鼻下を短く！顔を上げる美顔筋トレ","d":"10:15","s":615,"u":"sakurai","r":["nose","cheek"],"y":["train"],"c":[],"o":70},{"id":"W7VuprJYUSs","t":"【目元のハリ】頭・首をほぐしついでにコチラも！ひとつ前の動画の続編です。","d":"9:36","s":576,"u":"sakurai","r":["scalp","eye","neck"],"y":["release"],"c":[],"o":71},{"id":"b5SmT0DqPtM","t":"【必見】老けるヒトが見落としてる「首・頭」/一緒にほぐしましょう！","d":"17:05","s":1025,"u":"sakurai","r":["scalp","neck"],"y":["release"],"c":[],"o":72},{"id":"AZ3olbuw5VU","t":"【対策あり】長い法令線・鼻下の横線の原因","d":"16:12","s":972,"u":"sakurai","r":["nose","cheek"],"y":["train"],"c":["ほうれい線"],"o":73},{"id":"uJE13LFvMSY","t":"【ムクミ解消】休み中はコレやって！フェイスラインすっきり小顔！ムクミを持ち越さない！","d":"24:04","s":1444,"u":"sakurai","r":["jaw","whole"],"y":["train"],"c":["むくみ・小顔"],"o":74},{"id":"HqXig29tZZw","t":"【最新】顔の下半身をスッキリ！小さくする方法","d":"8:56","s":536,"u":"sakurai","r":["jaw"],"y":["train"],"c":[],"o":75},{"id":"ae-ndx4EZqY","t":"【永久保存版】鼻下の間延び対策:4つの筋トレ","d":"12:12","s":732,"u":"sakurai","r":["nose"],"y":["train"],"c":[],"o":76},{"id":"o0xMjkniS6Y","t":"【永久保存版第２弾】全顔をフルで鍛える11種&筋肉ほぐし","d":"12:24","s":744,"u":"sakurai","r":["whole"],"y":["release","train"],"c":[],"o":77},{"id":"tZOLY-jYYv8","t":"マスクだるみ改善&日常の顔の作り方","d":"10:01","s":601,"u":"sakurai","r":["whole"],"y":["train"],"c":["たるみ"],"o":78},{"id":"k9ibAVWkNak","t":"【永久保存版】頬を上げる7つの筋トレ","d":"11:51","s":711,"u":"sakurai","r":["cheek"],"y":["train"],"c":[],"o":79},{"id":"nXn5zLt5fbg","t":"顔の下半身をスッキリさせる方法","d":"4:18","s":258,"u":"sakurai","r":["jaw"],"y":["train"],"c":[],"o":80},{"id":"ARIa-JVQE2Y","t":"【リフトアップ】頬が上がる！超簡単なセルフケア","d":"8:19","s":499,"u":"sakurai","r":["cheek"],"y":["train"],"c":["たるみ"],"o":81},{"id":"6QNg81eaICs","t":"【たるみ改善】目下のたるみ改善の具体策","d":"4:24","s":264,"u":"sakurai","r":["eye"],"y":["train"],"c":["たるみ"],"o":82},{"id":"o7GSPLoUCwo","t":"エラ張り・四角い顔２つの対策","d":"6:20","s":380,"u":"sakurai","r":["jaw"],"y":["train"],"c":["食いしばり・エラ"],"o":83},{"id":"ZuneOCoHnEI","t":"【たるみ対策】顔の重さチェック&口角と頬が使えるかチェック","d":"5:52","s":352,"u":"sakurai","r":["cheek","mouth"],"y":["train"],"c":["たるみ"],"o":84},{"id":"pFCksWipixI","t":"【たるみ改善】頬のリフトアップ","d":"6:55","s":415,"u":"sakurai","r":["cheek"],"y":["train"],"c":["たるみ"],"o":85},{"id":"u4bp1KHm-aE","t":"【シワたるみ改善】首ケア","d":"4:19","s":259,"u":"sakurai","r":["neck"],"y":["train"],"c":["たるみ","シワ"],"o":86},{"id":"9cun6SIg8Xw","t":"【たるみ改善予防】下アゴ、アゴ下のほぐし方","d":"4:55","s":295,"u":"sakurai","r":["jaw"],"y":["release"],"c":["たるみ","二重あご"],"o":87},{"id":"Tr9js9Nbcxk","t":"【二重アゴ解消】すっきりフェイスラインを作る方法","d":"3:38","s":218,"u":"sakurai","r":["jaw"],"y":["train"],"c":["二重あご"],"o":88},{"id":"fyA1KtXn8Pg","t":"スッキリ！顔を引き締める方法","d":"2:45","s":165,"u":"sakurai","r":["whole"],"y":["train"],"c":[],"o":89},{"id":"HbtbZeTamxg","t":"笑い方を変えると小顔になれる！","d":"2:11","s":131,"u":"sakurai","r":["mouth","whole"],"y":["train"],"c":["むくみ・小顔"],"o":90},{"id":"YV19RIFntkk","t":"眉間の縦ジワ改善法","d":"1:45","s":105,"u":"sakurai","r":["forehead"],"y":["train"],"c":["シワ"],"o":91},{"id":"6PS3Kn9WgW0","t":"鼻下の間延び対策","d":"2:43","s":163,"u":"sakurai","r":["nose"],"y":["train"],"c":[],"o":92},{"id":"sWWHE91LxNg","t":"【 マリオネットライン消しかた 】","d":"6:00","s":360,"u":"totsuka","r":["mouth"],"y":["train"],"c":["ほうれい線"],"o":93},{"id":"K4YSS00Nj2A","t":"【 この筋肉動くと頬弛みません 】","d":"3:12","s":192,"u":"totsuka","r":["cheek"],"y":["train"],"c":["たるみ"],"o":94},{"id":"9bXsFMamWko","t":"【 頬骨筋動くと ほうれい線出ません 】","d":"3:32","s":212,"u":"totsuka","r":["cheek"],"y":["train"],"c":["ほうれい線"],"o":95},{"id":"h5i3IvGeb88","t":"【 笑い方 】ほうれい線でる× でないひと","d":"4:44","s":284,"u":"totsuka","r":["cheek","mouth"],"y":["train"],"c":["ほうれい線"],"o":96},{"id":"Mj1mEsZLMzo","t":"【 ほうれい線出ない口の閉じかた 】 顔の姿勢なおしましょう！","d":"4:48","s":288,"u":"totsuka","r":["cheek","mouth"],"y":["train"],"c":["ほうれい線"],"o":97},{"id":"PainLfZwlZY","t":"【 鼻翼基部型ほうれい線 】鼻の付け根陥没無くそう！","d":"3:56","s":236,"u":"totsuka","r":["nose","cheek"],"y":["train"],"c":["ほうれい線"],"o":98},{"id":"KZpF3Ky5tCo","t":"【 頬骨出っ張り 】顔がデコボコしてきた人","d":"5:05","s":305,"u":"totsuka","r":["cheek"],"y":["train"],"c":[],"o":99},{"id":"M81dzyzBFpA","t":"上唇挙筋 動くひと 鼻太くなりません","d":"3:18","s":198,"u":"totsuka","r":["nose","cheek","mouth"],"y":["train"],"c":[],"o":100},{"id":"hJTxnPbdH1Y","t":"【 ほうれい線トレーニング 】2分メニュー","d":"3:29","s":209,"u":"totsuka","r":["cheek"],"y":["train"],"c":["ほうれい線"],"o":101},{"id":"jYM1AYTjnOs","t":"【 面長 】顎しゃべり矯正","d":"3:45","s":225,"u":"totsuka","r":["jaw"],"y":["train"],"c":[],"o":102},{"id":"r0dnm7MUcSs","t":"【 顔の体幹ある人 輪郭ぼやけません！】","d":"3:07","s":187,"u":"totsuka","r":["jaw"],"y":["train"],"c":[],"o":103},{"id":"uwpWmLSYAEY","t":"【 この筋肉動くひと 鼻太くなりません 】","d":"4:50","s":290,"u":"totsuka","r":["nose"],"y":["train"],"c":[],"o":104},{"id":"A20zRiaj3IE","t":"【 口の歪み 】片側ほうれい線はこの口するだけ！","d":"4:29","s":269,"u":"totsuka","r":["cheek","mouth"],"y":["train"],"c":["ほうれい線"],"o":105},{"id":"UKA4cWpid_w","t":"【 ほうれい線 この口するだけ 】","d":"5:58","s":358,"u":"totsuka","r":["cheek","mouth"],"y":["train"],"c":["ほうれい線"],"o":106},{"id":"qWkv5n8cvQ8","t":"【 ほうれい線出ない喋りかた 】","d":"3:22","s":202,"u":"totsuka","r":["cheek","mouth"],"y":["train"],"c":["ほうれい線"],"o":107},{"id":"3ckLQjbG1nk","t":"【 ほうれい線２分トレーニング 】改善メニュー","d":"5:10","s":310,"u":"totsuka","r":["cheek"],"y":["train"],"c":["ほうれい線"],"o":108},{"id":"6XbzEvmnapQ","t":"【 頬の弛み 】この筋肉動くとほうれい線外側は弛みません","d":"5:42","s":342,"u":"totsuka","r":["cheek"],"y":["train"],"c":["たるみ","ほうれい線"],"o":109},{"id":"tg3xa6VVwss","t":"【 老け見え原因 】目のくぼみ なおし方","d":"7:15","s":435,"u":"totsuka","r":["eye"],"y":["train"],"c":[],"o":110},{"id":"JrWK3RjUdXc","t":"眼精疲労の簡単２分ケア方法","d":"3:54","s":234,"u":"totsuka","r":["eye"],"y":["train"],"c":["目の疲れ・クマ"],"o":111},{"id":"dNafks2Uwwc","t":"【 瞼の下垂＋目の下弛み 】目の閉じかた","d":"5:03","s":303,"u":"totsuka","r":["eye"],"y":["train"],"c":["たるみ"],"o":112},{"id":"Qz2Fn3L8gJo","t":"顔の歪み目の高さを揃える方法　中目黒整体レメディオ","d":"6:23","s":383,"u":"totsuka","r":["eye"],"y":["train"],"c":[],"o":113},{"id":"T6i9XzT3eh4","t":"目の横幅(蒙古襞と目尻)を広げる方法　中目黒整体レメディオ","d":"6:55","s":415,"u":"totsuka","r":["eye"],"y":["train"],"c":[],"o":114},{"id":"Xo_e6pSjy_Y","t":"目の下の弛みを取る方法　涙袋つくる方法","d":"11:44","s":704,"u":"totsuka","r":["eye"],"y":["train"],"c":["たるみ"],"o":115},{"id":"ifq8TyD-Kvc","t":"ゴルゴ線 目のシワを取る方法、マッサージとトレーニング方法","d":"12:49","s":769,"u":"totsuka","r":["eye","cheek"],"y":["release","train"],"c":["ほうれい線","シワ"],"o":116},{"id":"2bOAc2MuGaw","t":"こめかみのくぼみ凹みのなおし方 頭皮マッサージとストレッチ","d":"9:35","s":575,"u":"totsuka","r":["scalp"],"y":["release","train"],"c":[],"o":117},{"id":"LluDFwd-YNg","t":"顔の体幹トレーニング、ぼやけた顔を卵顔に！","d":"5:33","s":333,"u":"totsuka","r":["jaw"],"y":["train"],"c":[],"o":118},{"id":"IR4LN5nQTfs","t":"口の弛み引き締め方法　中目黒整体レメディオ","d":"3:30","s":210,"u":"totsuka","r":["eye","mouth"],"y":["train"],"c":["たるみ"],"o":119},{"id":"tDo5XBal4GI","t":"【 卵顔つくり 】顔筋トレーニング3分メニュー","d":"9:48","s":588,"u":"totsuka","r":["jaw"],"y":["train"],"c":[],"o":120},{"id":"L1s7PAMWQ-w","t":"眼精疲労、目が開かない重たいなおし方　中目黒整体レメディオ","d":"3:28","s":208,"u":"totsuka","r":["eye"],"y":["train"],"c":["目の疲れ・クマ"],"o":121},{"id":"BC5lcJ0cw70","t":"左右眉の高さが違うなおす方法","d":"12:44","s":764,"u":"totsuka","r":["forehead"],"y":["train"],"c":[],"o":122},{"id":"8qS_mJ6bePs","t":"顔幅が広い 小さくする方法 中目黒整体レメディオ","d":"8:42","s":522,"u":"totsuka","r":["eye","jaw"],"y":["train"],"c":["むくみ・小顔"],"o":123},{"id":"Q2GhV5zVz5g","t":"目の下たるみ、ゴルゴ線消し方 中目黒整体レメディオ","d":"2:38","s":158,"u":"totsuka","r":["eye","cheek"],"y":["train"],"c":["たるみ","ほうれい線"],"o":124},{"id":"rezfCn06zLs","t":"中顔面、面長短縮するトレーニング方法","d":"6:19","s":379,"u":"totsuka","r":["nose"],"y":["train"],"c":[],"o":125},{"id":"61UiZ7XoBXA","t":"ほうれい線表情筋トレーニング　中目黒整体レメディオ","d":"5:28","s":328,"u":"totsuka","r":["eye","cheek"],"y":["train"],"c":["ほうれい線"],"o":126},{"id":"QdAPcTPUG2k","t":"【 ほうれい線 】この筋肉動くとほうれい線出ません！","d":"6:14","s":374,"u":"totsuka","r":["cheek"],"y":["train"],"c":["ほうれい線"],"o":127},{"id":"IV5HfDFZO4w","t":"【 この筋肉動くと！ほうれい線でません 】","d":"6:13","s":373,"u":"totsuka","r":["cheek"],"y":["train"],"c":["ほうれい線"],"o":128},{"id":"2KZe9HXehxE","t":"口角しわマリオネットラインの消し方","d":"6:47","s":407,"u":"totsuka","r":["mouth"],"y":["train"],"c":["ほうれい線","シワ"],"o":129},{"id":"cR5RZXgs25s","t":"【 ほうれい線出ない 】口角の上げかた","d":"4:21","s":261,"u":"totsuka","r":["cheek","mouth"],"y":["train"],"c":["ほうれい線"],"o":130},{"id":"oaqWr7muKns","t":"【 ほうれい線 】アヒル口でアイウエオ体操","d":"3:09","s":189,"u":"totsuka","r":["cheek","mouth"],"y":["train"],"c":["ほうれい線"],"o":131},{"id":"PVcTj0G8kGQ","t":"【 喉が下垂したらやる事 】首の横シワや二重アゴ","d":"5:14","s":314,"u":"totsuka","r":["jaw","neck"],"y":["train"],"c":["二重あご","シワ"],"o":132},{"id":"mHWiruOXr9c","t":"二重顎、舌骨筋の引き締め方　中目黒整体レメディオ","d":"2:27","s":147,"u":"totsuka","r":["eye","mouth","jaw"],"y":["train"],"c":["二重あご"],"o":133},{"id":"KhPe95SKgJA","t":"頬の弛み、二重顎を引き締める方法　中目黒整体レメディオ","d":"5:05","s":305,"u":"totsuka","r":["eye","cheek","jaw"],"y":["train"],"c":["たるみ","二重あご"],"o":134},{"id":"01PakBRBBgI","t":"正しい舌の位置と二十顎を引き締める方法　中目黒整体レメディオ","d":"3:02","s":182,"u":"totsuka","r":["eye","mouth","jaw"],"y":["train"],"c":["二重あご"],"o":135},{"id":"ldf9AvPeN5w","t":"顎の梅干しジワのなおし方　中目黒整体レメディオ","d":"6:09","s":369,"u":"totsuka","r":["eye","jaw"],"y":["train"],"c":["シワ"],"o":136},{"id":"JoG3EfkL8NM","t":"エラ張り、顎を細くする方法　中目黒整体レメディオ","d":"12:38","s":758,"u":"totsuka","r":["eye","jaw"],"y":["train"],"c":["食いしばり・エラ"],"o":137},{"id":"R4nr5p99v_Q","t":"【口元が−10歳見え!?】ほうれい線・マリオネットライン・口元のたるみを引き上げる！ブルドッグ顔卒業する10分顔ヨガ","d":"9:45","s":585,"u":"yuka","r":["cheek","mouth","jaw"],"y":["train"],"c":["たるみ","ほうれい線"],"o":138},{"id":"2Gosq571eqI","t":"【首のシワ取り】首だけやっても消えません！顔のたるみ・フェイスラインまで整える10分顔ヨガ","d":"9:31","s":571,"u":"yuka","r":["jaw","neck","whole"],"y":["train"],"c":["たるみ","シワ"],"o":139},{"id":"t4sIBBKlBi0","t":"【劇的に若返る】重たいまぶたがスッと上がる｜眼瞼下垂でも目が2倍に開く10分即効メソッド","d":"12:48","s":768,"u":"yuka","r":["eye"],"y":["train"],"c":[],"o":140},{"id":"9TfQBfaREGs","t":"【ほうれい線・顔のたるみ】舌の深層筋を鍛えて引き上げる顔ピラティス","d":"14:56","s":896,"u":"yuka","r":["cheek","mouth","whole"],"y":["train"],"c":["たるみ","ほうれい線"],"o":141},{"id":"K4S2Ew_2-YI","t":"【1回で変わる】二重アゴが消えて輪郭くっきり！顔が2cm上がる「魔法の舌トレ」","d":"12:23","s":743,"u":"yuka","r":["mouth","jaw"],"y":["train"],"c":["二重あご"],"o":142},{"id":"7QI_NCWLLwA","t":"【割りばし1本】1日1分でほうれい線が消える！顔のたるみ・二重アゴ解消","d":"11:11","s":671,"u":"yuka","r":["cheek","jaw","whole"],"y":["train"],"c":["たるみ","ほうれい線","二重あご"],"o":143},{"id":"w3K-Cn9zigM","t":"顔だけ流すのは時間の無駄。かっさで「たるみ」を最短リフトする黄金ルート","d":"21:04","s":1264,"u":"yuka","r":["whole"],"y":["release"],"c":["たるみ"],"o":144},{"id":"KP0IGV6hj5s","t":"【-10歳若見え】実は鼻も老ける！40代50代の「鼻の広がり・デカ鼻」を解消するマッサージ","d":"15:43","s":943,"u":"yuka","r":["nose"],"y":["release"],"c":[],"o":145},{"id":"_4LXFoCbDu8","t":"【頬コケ】ヒアルロン酸はまだ打つな！ここをほぐせば－10歳若返ります","d":"17:43","s":1063,"u":"yuka","r":["cheek"],"y":["release"],"c":[],"o":146},{"id":"U3O9NfGadMQ","t":"【上まぶたのたるみ改善】10種の顔ヨガ＆マッサージでアイラインが見える目元に【眼瞼下垂にも】","d":"14:04","s":844,"u":"yuka","r":["eye"],"y":["release","train"],"c":["たるみ"],"o":147},{"id":"b98wObgIDlk","t":"【若返りすぎ注意】10分の顔ヨガで即効たるみ上げ！寝起きのほうれい線が消える！","d":"10:07","s":607,"u":"yuka","r":["cheek"],"y":["train"],"c":["たるみ","ほうれい線"],"o":148},{"id":"d8SL-WIoOCg","t":"目の下のブヨブヨたるみを1週間で解消する顔ヨガ＆マッサージ【眼精疲労・クマ解消】","d":"9:22","s":562,"u":"yuka","r":["eye"],"y":["release","train"],"c":["たるみ","目の疲れ・クマ"],"o":149},{"id":"_IJR8afvFGY","t":"【二重あご解消】美容に効く舌トレーニングでフェイスライン出現！舌の位置を変えるだけで激変！","d":"11:17","s":677,"u":"yuka","r":["mouth","jaw"],"y":["train"],"c":["二重あご"],"o":150},{"id":"SCaAFYC3pR0","t":"【エラ張り解消】たるみとエラを放置すると顔が巨大化する【40代以上必見】","d":"12:26","s":746,"u":"yuka","r":["jaw"],"y":["train"],"c":["たるみ","食いしばり・エラ"],"o":151},{"id":"wzKF_rpShkw","t":"【10分で目元-10歳】目の下のたるみを取る9種の方法【顔ヨガ＆マッサージ】","d":"10:11","s":611,"u":"yuka","r":["eye"],"y":["release","train"],"c":["たるみ"],"o":152},{"id":"RZI2RvA_AEg","t":"【最強10種】ほうれい線を消す顔エクササイズ【若返る顔ヨガ＆マッサージ】","d":"15:17","s":917,"u":"yuka","r":["cheek"],"y":["release","train"],"c":["ほうれい線"],"o":153},{"id":"_feq_Z1YdG8","t":"【たるみ毛穴が消えた！！】顔トレーニングで伸びた頬の毛穴をキュッとたるみ上げ！","d":"11:50","s":710,"u":"yuka","r":["cheek"],"y":["train"],"c":["たるみ"],"o":154},{"id":"Tn-MZyVrqWc","t":"【あいうべ体操】舌の体操で顔のたるみ解消【子供＆高齢者にもオススメ】","d":"8:01","s":481,"u":"yuka","r":["mouth","whole"],"y":["train"],"c":["たるみ"],"o":155},{"id":"lOikKjNF56Y","t":"【 舌トレ16種】たった1回でほうれい線も二重アゴも消える！若返る舌のトレーニング","d":"18:39","s":1119,"u":"yuka","r":["cheek","mouth","jaw"],"y":["train"],"c":["ほうれい線","二重あご"],"o":156},{"id":"0xKHhN_X5NM","t":"【これだけでOK】綺麗な笑顔をつくるトレーニング【印象アップ】","d":"6:03","s":363,"u":"yuka","r":["mouth"],"y":["train"],"c":[],"o":157},{"id":"57ZnSqKBRwo","t":"【顔ヨガ10種】顔のたるみ上げ↑頬を上げてほうれい線も嘘のように消える！","d":"10:32","s":632,"u":"yuka","r":["cheek","whole"],"y":["train"],"c":["たるみ","ほうれい線"],"o":158},{"id":"zNmMvHkdpjc","t":"【たるみ解消】口元の筋トレでたるみ顔→スッキリ小顔＆超リフトアップ！【顔ヨガ】","d":"6:25","s":385,"u":"yuka","r":["mouth","whole"],"y":["train"],"c":["たるみ","むくみ・小顔"],"o":159},{"id":"KPyJSHI3uxQ","t":"【舌まわし←逆効果】正しい舌回しでほうれい線解消＆顔痩せ！","d":"8:48","s":528,"u":"yuka","r":["cheek","mouth","whole"],"y":["train"],"c":["ほうれい線","むくみ・小顔"],"o":160},{"id":"Xs4gSNXYrww","t":"【人中短縮トレーニング】鼻の下を短くして若返る！【整形なし】","d":"6:23","s":383,"u":"yuka","r":["nose"],"y":["train"],"c":[],"o":161},{"id":"RRvOfQMB36Q","t":"【若返る顔ヨガ】最強のたるみ上げ「ほうれい線」「シワ」「リフトアップ」","d":"8:31","s":511,"u":"yuka","r":["cheek"],"y":["train"],"c":["たるみ","ほうれい線","シワ"],"o":162},{"id":"-1zywPrU3Pk","t":"【6分 舌ヨガ】二重あごを解消する舌トレーニング【たるみ解消】","d":"6:16","s":376,"u":"yuka","r":["mouth","jaw"],"y":["train"],"c":["たるみ","二重あご"],"o":163},{"id":"49eGB9y6rlk","t":"【眉間のシワ解消】マッサージ＆顔トレで眉間ジワが嘘のように消える！！","d":"7:11","s":431,"u":"yuka","r":["forehead"],"y":["release","train"],"c":["シワ"],"o":164},{"id":"mzUeetpwFZ8","t":"【二重あご解消】4分即効消える！たぷたぷ二重顎を撃退する方法","d":"4:16","s":256,"u":"yuka","r":["jaw"],"y":["train"],"c":["二重あご"],"o":165},{"id":"DUyp1tM4R2Q","t":"【二重あご専用】顔ヨガ＆舌トレでたるんだアゴ肉 超スッキリ！!","d":"15:07","s":907,"u":"yuka","r":["mouth","jaw"],"y":["train"],"c":["二重あご"],"o":166},{"id":"Q_OgTOgkGWI","t":"【表情筋トレ】今日会話してない人危険！顔たるみます【老け顔解消】","d":"7:12","s":432,"u":"yuka","r":["whole"],"y":["train"],"c":["たるみ"],"o":167},{"id":"mnJ849O_wCI","t":"【つるピカおでこ✨】眉間と額のシワを消す顔ヨガ＆マッサージ術","d":"9:48","s":588,"u":"yuka","r":["forehead"],"y":["release","train"],"c":["シワ"],"o":168},{"id":"vDf-UN2fya4","t":"【老け顔解消】首肩コリ解消して整形級のリフトアップ！【顔ヨガ＆ストレッチ】","d":"8:52","s":532,"u":"yuka","r":["neck","whole"],"y":["release","train"],"c":["たるみ"],"o":169},{"id":"q37gAXfnEho","t":"【劇的に変わる】\"目の下のぶよぶよ\"本当の原因を消す！姿勢も良くなって自律神経も整うタッピング法","d":"11:48","s":708,"u":"uchiyama","r":["eye"],"y":["release"],"c":[],"o":170},{"id":"yTbUJAedfMw","t":"【7分】むくみが取れて超リフトアップ！目の疲れもスッキリ！デスクワークの合間にできる小顔マッサージ","d":"9:09","s":549,"u":"uchiyama","r":["eye","whole"],"y":["release"],"c":["たるみ","むくみ・小顔","目の疲れ・クマ"],"o":171},{"id":"t5ZMASQOEj0","t":"【老け顔の原因】40代から鼻が大きくなって潰れる！一瞬でデカ鼻を改善する方法","d":"10:59","s":659,"u":"uchiyama","r":["nose","whole"],"y":["release"],"c":[],"o":172},{"id":"48C1ClGqZ0o","t":"【顔下半分 10歳！】口元の縦シワが驚くほど消える口輪筋&笑筋マッサージ","d":"10:09","s":609,"u":"uchiyama","r":["mouth","jaw"],"y":["release"],"c":["シワ"],"o":173},{"id":"F7BiaXoeG94","t":"【一瞬で】顔のたるみ解消・むくみが消える咬筋はがし！顎関節症・食いしばり・頭痛改善","d":"10:45","s":645,"u":"uchiyama","r":["scalp","jaw","whole"],"y":["release"],"c":["たるみ","むくみ・小顔","食いしばり・エラ","頭痛・首こり"],"o":174},{"id":"2M3IUzt3_yY","t":"【たったコレだけ】一瞬でほうれい線を引き剥がしてリフトアップする魔法のセルフケア","d":"8:33","s":513,"u":"uchiyama","r":["cheek"],"y":["release"],"c":["たるみ","ほうれい線"],"o":175},{"id":"O2MIrB9wQSo","t":"【死ぬほど変わります】目の下のぶよぶよ改善！！脂肪持ち上げ術","d":"8:56","s":536,"u":"uchiyama","r":["eye"],"y":["release"],"c":[],"o":176},{"id":"TyAlXLOPBiQ","t":"【老け顔リセット】50代からでも遅くない！ゴルゴライン・ほうれい線ギュッと引きあがる","d":"8:33","s":513,"u":"uchiyama","r":["eye","cheek","whole"],"y":["release"],"c":["ほうれい線"],"o":177},{"id":"Zx5I8qOpK7Y","t":"【口元が整形級に若返る】マリオネットラインが消えて-10歳！究極の「あご剥がし」","d":"9:04","s":544,"u":"uchiyama","r":["mouth","jaw"],"y":["release"],"c":["ほうれい線"],"o":178},{"id":"qYnGrSbBDrw","t":"【寝る前2分で若返る】自律神経が整って、たるみ・シワ消えるリンパ流しセルフケア","d":"9:13","s":553,"u":"uchiyama","r":["whole"],"y":["release"],"c":["たるみ","シワ"],"o":179},{"id":"tJPfdNNWE7g","t":"【即効性アリ】寝る前の眉毛剥がしで目のたるみ・疲労が一瞬で取れる","d":"9:02","s":542,"u":"uchiyama","r":["forehead","eye"],"y":["release"],"c":["たるみ"],"o":180},{"id":"ubev-O90GxI","t":"【新発見】ほうれい線がみるみる消える！口の中からの「骨膜剥がし」","d":"11:36","s":696,"u":"uchiyama","r":["cheek","mouth"],"y":["release"],"c":["ほうれい線"],"o":181},{"id":"Sscq-BELYLA","t":"一瞬で顔のたるみ・むくみが消える【咬筋はがし】顎関節症・食いしばり・頭痛予防","d":"7:23","s":443,"u":"uchiyama","r":["scalp","jaw","whole"],"y":["release"],"c":["たるみ","むくみ・小顔","食いしばり・エラ","頭痛・首こり"],"o":182},{"id":"ln31Wz3F1Gk","t":"【有料級】マジで怖いくらいリフトアップする【耳のコリほぐし】","d":"6:36","s":396,"u":"uchiyama","r":["ear"],"y":["release"],"c":["たるみ"],"o":183},{"id":"2ztS3zbTpSo","t":"⚠️1万円のボトックスより100倍効く⚠️『おでこシワ・目のたるみ』が驚くほど消えるからやってみて！","d":"10:16","s":616,"u":"uchiyama","r":["forehead","eye"],"y":["release"],"c":["たるみ","シワ"],"o":184},{"id":"AHGeNyIJRAA","t":"【超危険】ドライアイで顔が歪む！？目の疲れも2分ですっきり✨ドライアイマッサージ","d":"5:41","s":341,"u":"uchiyama","r":["eye"],"y":["release"],"c":["目の疲れ・クマ"],"o":185},{"id":"9ne_VrAH91Y","t":"【デカ目 ルーティン】1日5分やるだけでどんどん目が大きくなる美容整体式エクササイズ","d":"6:16","s":376,"u":"uchiyama","r":["eye"],"y":["train"],"c":[],"o":186},{"id":"23MTbn__c8c","t":"【たった5分】”まぶた”の脂肪をメラメラ燃やす！美容整体流『まぶた痩せエクササイズ』※字幕あり","d":"6:39","s":399,"u":"uchiyama","r":["eye"],"y":["train"],"c":[],"o":187},{"id":"7kmspJiS15A","t":"若返り筋が引き締まる‼️頬たるみ・ほうれい線を引き戻して死ぬほどリフトアップする方法がコレ","d":"12:35","s":755,"u":"uchiyama","r":["cheek"],"y":["release"],"c":["たるみ","ほうれい線"],"o":188},{"id":"Sl_O_aulACQ","t":"過去イチほうれい線が消える‼️死ぬほど若返るから【帽状腱膜はがし】やってみて","d":"7:13","s":433,"u":"uchiyama","r":["scalp","cheek"],"y":["release"],"c":["ほうれい線"],"o":189},{"id":"3AaadRtMjEg","t":"【2026年最新版】徹底的にほうれい線と顔のたるみを解消するノンストップ 20分間マッサージ＆トレーニング","d":"19:32","s":1172,"u":"uchiyama","r":["cheek","whole"],"y":["release","train"],"c":["たるみ","ほうれい線"],"o":190},{"id":"v4gMhKlpZ60","t":"マジで驚くほどほうれい線が消える『頬のコリほぐし』","d":"8:35","s":515,"u":"uchiyama","r":["cheek"],"y":["release"],"c":["ほうれい線"],"o":191},{"id":"BEnwKxbWraU","t":"【新：口角下制筋はがし】一瞬でマリオネットラインが消えて口角上がるからやってみて！","d":"6:25","s":385,"u":"uchiyama","r":["mouth"],"y":["release"],"c":["ほうれい線"],"o":192},{"id":"AB71DitPKdI","t":"【初公開】ほうれい線が一瞬で消えて口角も即上がる『口角挙筋はがし』やってみて","d":"6:24","s":384,"u":"uchiyama","r":["cheek","mouth"],"y":["release"],"c":["ほうれい線"],"o":193},{"id":"HdiYXbTVA30","t":"マジで口角が過去イチ上がる【口元のコリほぐし】頬・顔たるみ・ほうれい線の解消","d":"9:20","s":560,"u":"uchiyama","r":["cheek","mouth"],"y":["release"],"c":["たるみ","ほうれい線"],"o":194},{"id":"fjqrzPfBXVM","t":"【上げ過ぎ注意】最短で頬上げ・口角上げ！口元のたるみ・ほうれい線予防エクササイズ","d":"6:21","s":381,"u":"uchiyama","r":["cheek","mouth"],"y":["train"],"c":["たるみ","ほうれい線"],"o":195},{"id":"0bOFZB63vYQ","t":"【二重あご解消】どの動画よりも１番効果あります！","d":"10:29","s":629,"u":"uchiyama","r":["jaw"],"y":["release"],"c":["二重あご"],"o":196},{"id":"Jq2wBGspBlQ","t":"怖いくらい二重顎が消えて若返り小顔になれる『舌骨筋コリほぐし』","d":"8:35","s":515,"u":"uchiyama","r":["mouth","jaw","whole"],"y":["release"],"c":["二重あご","むくみ・小顔"],"o":197},{"id":"yWj2FE-ZQJk","t":"【リンパどばどば流れる】二重あご・首シワが驚くほど消える『デコルテはがし』","d":"7:55","s":475,"u":"uchiyama","r":["jaw","neck"],"y":["release"],"c":["二重あご","シワ"],"o":198},{"id":"vzH5EE3gY5A","t":"【舌骨筋トレーニング】あご下の脂肪が消えて勝手にリフトアップするからやってみて","d":"7:36","s":456,"u":"uchiyama","r":["mouth","jaw"],"y":["train"],"c":["たるみ","二重あご"],"o":199},{"id":"GNnLL4o2lmw","t":"【絶対変わる】顎下・フェイスラインをシャープにする100%顔痩せエクササイズ","d":"6:22","s":382,"u":"uchiyama","r":["jaw","whole"],"y":["train"],"c":["二重あご","むくみ・小顔"],"o":200},{"id":"ojuWbAevmCw","t":"【鎖骨はがし】老け姿勢と二重あごが一瞬で消えるからやってみて！","d":"6:08","s":368,"u":"uchiyama","r":["jaw","neck"],"y":["release"],"c":["二重あご"],"o":201},{"id":"it58S-jW-z0","t":"【あごほぐしで-10歳】やるだけで嘘みたいに若返る！あごたるみ・二重あご・マリオネットライン解消法","d":"6:08","s":368,"u":"uchiyama","r":["mouth","jaw"],"y":["release"],"c":["たるみ","ほうれい線","二重あご"],"o":202},{"id":"-tFdxK8z9tY","t":"【1日1回で9歳若がった】50代女性のほうれい線消えた『耳首マッサージ』が大バズり！たるみ解消・ブルドッグ顔解消！","d":"6:33","s":393,"u":"appear","r":["cheek","jaw","ear","neck"],"y":["release"],"c":["たるみ","ほうれい線"],"o":203},{"id":"hnaLQ_Qeao8","t":"【埋もれ顎】若い時から注意⚠️40代以降アゴラインが気になる人今すぐこれやって！二重アゴは一瞬で解消できます！","d":"7:06","s":426,"u":"appear","r":["jaw"],"y":["release"],"c":["二重あご"],"o":204},{"id":"avOlv3yqwrU","t":"【顔のたるみ解消】ストレートネックがこれで治る！ほうれい線・顔のたるみは首が原因です！","d":"5:20","s":320,"u":"appear","r":["cheek","neck","whole"],"y":["train"],"c":["たるみ","ほうれい線","頭痛・首こり"],"o":205},{"id":"Aadji5C9iXc","t":"【2分の魔法のマッサージ】目のたるみ・くすみ・目のしわが驚くほど綺麗になる『目尻頭マッサージ』","d":"6:31","s":391,"u":"appear","r":["eye"],"y":["release"],"c":["たるみ","シワ"],"o":206},{"id":"iiE-mv3Zciw","t":"頭痛薬を飲むより即効性があります！","d":"6:25","s":385,"u":"appear","r":["scalp"],"y":["release"],"c":["頭痛・首こり"],"o":207},{"id":"iPc8ujJciOU","t":"若返るマッサージ【寝る前6分顔のリンパ流すと睡眠質アップ】","d":"9:00","s":540,"u":"appear","r":["whole"],"y":["release"],"c":[],"o":208},{"id":"0Thn3M3l5H4","t":"【ほうれい線・顔のたるみ】−９歳若返る！顔の筋膜リリース１回やってみて！","d":"8:10","s":490,"u":"appear","r":["cheek","whole"],"y":["release"],"c":["たるみ","ほうれい線"],"o":209},{"id":"hxPISHEcXjI","t":"【毎日１分】顔のたるみが引き上がる！と言う次元じゃないくらい若返る！ブルドッグ・ほうれい線・マリオネットライン解消！","d":"6:02","s":362,"u":"appear","r":["cheek","mouth","jaw","whole"],"y":["release"],"c":["たるみ","ほうれい線"],"o":210},{"id":"bGKM-pnEclQ","t":"【二重顎】ありえないぐらい消える！今までの動画で1番効果あります！","d":"8:15","s":495,"u":"appear","r":["jaw"],"y":["release"],"c":["二重あご"],"o":211},{"id":"2z35uOPcCHk","t":"目のたるみは目の脂肪が原因‼️目の脂肪を燃焼して若返る『眼輪筋体操』","d":"5:35","s":335,"u":"appear","r":["eye"],"y":["train"],"c":["たるみ"],"o":212},{"id":"EPuanmRWgvQ","t":"【眼瞼下垂】目の窪みを解消する方法！劇的に目が若返る！","d":"6:21","s":381,"u":"appear","r":["eye"],"y":["release"],"c":[],"o":213},{"id":"1xzFP3rUUH0","t":"30秒で目のクマ＆疲れ目解消！『目のむくみ』と『目のたるみ』を取る！","d":"8:49","s":529,"u":"appear","r":["eye"],"y":["release"],"c":["たるみ","むくみ・小顔","目の疲れ・クマ"],"o":214},{"id":"kZ9qDPqzYB4","t":"【目元が−9歳若返る】目のたるみ・ゴルゴ線が消える方法！","d":"6:17","s":377,"u":"appear","r":["eye","cheek"],"y":["release"],"c":["たるみ","ほうれい線"],"o":215},{"id":"LRp_3r04Xt4","t":"【1回で目が10歳若返る】目のたるみ・シワの原因『眼瞼挙筋・ミュラー筋』の1番効果あるトレーニング！","d":"10:29","s":629,"u":"appear","r":["eye"],"y":["train"],"c":["たるみ","シワ"],"o":216},{"id":"WcEDMnAYEWI","t":"【眼精疲労】目の疲れを一瞬で吹き飛ばす目の温め方！","d":"5:16","s":316,"u":"appear","r":["eye"],"y":["release"],"c":["目の疲れ・クマ"],"o":217},{"id":"FA2JEiiFt9g","t":"上瞼のたるみ改善！1分揉むだけでパッチリお目々の出来上がり！","d":"4:43","s":283,"u":"appear","r":["eye"],"y":["release"],"c":["たるみ"],"o":218},{"id":"WODAXP8dw2I","t":"【目の疲れ】目がかすむ、目のひどい疲れ、眼精疲労、頭痛を解消するマッサージ！目がボヤける人は絶対にやって！","d":"8:14","s":494,"u":"appear","r":["scalp","eye"],"y":["release"],"c":["目の疲れ・クマ","頭痛・首こり"],"o":219},{"id":"hevM2NLYgf8","t":"【簡単で効果有り!!】目のたるみ・目のクマ・眼精疲労が解消する眼球運動！","d":"6:15","s":375,"u":"appear","r":["eye"],"y":["train"],"c":["たるみ","目の疲れ・クマ"],"o":220},{"id":"ayZoqKT3QRo","t":"【顔トレ大全集】顔のたるみ・ほうれい線・二重アゴ！これ1つで全て解消！","d":"8:21","s":501,"u":"appear","r":["cheek","jaw","whole"],"y":["train"],"c":["たるみ","ほうれい線","二重あご"],"o":221},{"id":"gHPv5bXLwRI","t":"【神トレ７選】若返りたい人はこれをやって下さい！『ほうれい線・二重アゴ・顔のたるみ』","d":"7:56","s":476,"u":"appear","r":["cheek","jaw","whole"],"y":["train"],"c":["たるみ","ほうれい線","二重あご"],"o":222},{"id":"o4bP0fjJiZc","t":"【ほうれい線】５０代になってもほうれい線がない人がやっている『すもも体操』","d":"6:05","s":365,"u":"appear","r":["cheek"],"y":["train"],"c":["ほうれい線"],"o":223},{"id":"veGJNU_qrZM","t":"【老け顔総集編】ほうれい線・二重アゴを同時に解消する『ベロトレマッサージ』","d":"5:39","s":339,"u":"appear","r":["cheek","mouth","jaw","whole"],"y":["release","train"],"c":["ほうれい線","二重あご"],"o":224},{"id":"pbpMLnmLh-g","t":"40代からの顔の脂肪は『たるむ、ほうれい線の原因』フェイスラインがスッキリ！小顔になる『咬筋はがし』","d":"4:29","s":269,"u":"appear","r":["cheek","jaw","whole"],"y":["release"],"c":["ほうれい線","むくみ・小顔","食いしばり・エラ"],"o":225},{"id":"uJWwLZkMy-0","t":"【最強の４分】ノンストップトレーニング！ほうれい線・顔のたるみ・小顔・二重アゴ！","d":"6:56","s":416,"u":"appear","r":["cheek","jaw","whole"],"y":["train"],"c":["たるみ","ほうれい線","二重あご","むくみ・小顔"],"o":226},{"id":"cYytytdmxeY","t":"おでこのシワ解消法4選！自律神経も整って目もパッチリ開くマッサージ！","d":"5:50","s":350,"u":"appear","r":["forehead","eye"],"y":["release"],"c":["シワ"],"o":227},{"id":"nYaxlliTXjo","t":"99%が知らないほうれい線が消える『頬骨剥がし』1回やってみて下さい！","d":"5:45","s":345,"u":"appear","r":["cheek"],"y":["release"],"c":["ほうれい線"],"o":228},{"id":"WgXYS8daoQY","t":"【ゴルゴライン・ほうれい線】マスク生活で深くなったシワを消す方法！","d":"5:36","s":336,"u":"appear","r":["eye","cheek"],"y":["release"],"c":["ほうれい線","シワ"],"o":229},{"id":"nMbuuOK8Mhg","t":"『ほうれい線』ケアしてほしい筋肉4選！3分で若返り効果！【ほうれい線・顔のたるみ・ブルドッグ顔】","d":"5:56","s":356,"u":"appear","r":["cheek","jaw","whole"],"y":["release"],"c":["たるみ","ほうれい線"],"o":230},{"id":"DsnefpZLWhM","t":"二重アゴ！3日でなくした下顎骨運動とマッサージ方法！","d":"7:50","s":470,"u":"appear","r":["jaw"],"y":["release","train"],"c":["二重あご"],"o":231},{"id":"rdIVHIjMc3o","t":"【2分で二重アゴ解消】ゴリゴリ音がなって脂肪を擦り潰すアゴ下マッサージ！","d":"5:05","s":305,"u":"appear","r":["jaw"],"y":["release"],"c":["二重あご"],"o":232},{"id":"fULKKYWz70k","t":"ブルドッグ顔たるみ！アゴ下のたるみをとる究極の方法【40〜50代必見】","d":"6:38","s":398,"u":"appear","r":["jaw"],"y":["release"],"c":["たるみ","二重あご"],"o":233}]};
+const V = DATA.videos, M = DATA.meta;
+const RN = Object.fromEntries(M.regions.map(r=>[r.k,r.n]));
+const TN = Object.fromEntries(M.types.map(t=>[t.k,t.n]));
+const SRC = Object.fromEntries(M.sources.map(x=>[x.k,x]));
+// 埋め込み再生は GitHub Pages / ローカル で有効。それ以外（外部iframe禁止の環境）は YouTube へリンク
+const CAN_EMBED = location.protocol==='file:' || /github\.io$|localhost|127\.0\.0\.1/.test(location.hostname);
+
+const st = {region:null, types:new Set(), srcs:new Set(), scene:null, q:'', len:'', sort:'new', shown:24};
+
+// ---------- 人体マップ ----------
+const NS='http://www.w3.org/2000/svg';
+const FIG = [
+  {x:0, label:'', parts:[
+    ['neck','<path d="M168 372 H252 V412 Q300 420 330 446 V462 H90 V446 Q120 420 168 412Z"/>',[210,436]],
+    ['ear','<ellipse cx="80" cy="238" rx="15" ry="30"/><ellipse cx="340" cy="238" rx="15" ry="30"/>',[340,238]],
+    ['scalp','<path d="M94 196 Q78 44 210 40 Q342 44 326 196 Q312 112 210 108 Q108 112 94 196Z"/>',[210,74]],
+    ['forehead','<path d="M100 192 Q112 116 210 114 Q308 116 320 192Z"/>',[210,156]],
+    ['eye','<rect x="104" y="198" width="92" height="46" rx="22"/><rect x="224" y="198" width="92" height="46" rx="22"/>',[150,221]],
+    ['nose','<path d="M200 198 H220 L236 284 Q210 300 184 284Z"/>',[210,262]],
+    ['cheek','<path d="M98 250 H186 L178 292 Q170 306 150 314 Q120 316 108 300 Q98 278 98 250Z"/><path d="M322 250 H234 L242 292 Q250 306 270 314 Q300 316 312 300 Q322 278 322 250Z"/>',[278,280]],
+    ['mouth','<ellipse cx="210" cy="322" rx="46" ry="17"/>',[210,322]],
+    ['jaw','<path d="M110 310 Q126 322 158 320 Q168 344 210 345 Q252 344 262 320 Q294 322 310 310 Q296 372 210 388 Q124 372 110 310Z"/>',[210,366]],
+  ]},
+];
+function regionCounts(){
+  const c={}; for(const v of V){ if(!passFilters(v,true)) continue; for(const r of v.r) c[r]=(c[r]||0)+1; } return c;
+}
+function drawMap(){
+  const svg=document.getElementById('map'); svg.innerHTML='';
+  const cnt=regionCounts();
+  for(const f of FIG){
+    const g=document.createElementNS(NS,'g'); g.setAttribute('transform',`translate(${f.x},0)`);
+    g.innerHTML='<path class="face-skin" d="M94 200 Q92 108 210 106 Q328 108 326 200 Q330 300 300 346 Q262 392 210 392 Q158 392 120 346 Q90 300 94 200Z"/>';
+    for(const [k,shape,bp] of f.parts){
+      const n=cnt[k]||0;
+      const sg=document.createElementNS(NS,'g');
+      sg.setAttribute('class','rg'+(st.region===k?' sel':'')+(n?'':' none'));
+      sg.dataset.r=k; sg.innerHTML=shape;
+      sg.setAttribute('tabindex', n?'0':'-1'); sg.setAttribute('role','button');
+      sg.setAttribute('aria-label',`${RN[k]}（${n}本）`);
+      const t=document.createElementNS(NS,'title'); t.textContent=`${RN[k]}　${n}本`; sg.appendChild(t);
+      if(n){
+        sg.addEventListener('click',()=>selectRegion(k));
+        sg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectRegion(k);}});
+        sg.addEventListener('mouseenter',()=>hover(k,true)); sg.addEventListener('mouseleave',()=>hover(k,false));
+      }
+      g.appendChild(sg);
+      if(bp && n){
+        const b=document.createElementNS(NS,'g'); b.setAttribute('class','badge');
+        const w=n>99?13:11;
+        b.innerHTML=`<circle cx="${bp[0]}" cy="${bp[1]}" r="${w}"/><text x="${bp[0]}" y="${bp[1]}">${n}</text>`;
+        g.appendChild(b);
+      }
+    }
+    svg.appendChild(g);
+  }
+  const rl=document.getElementById('rlist'); rl.innerHTML='';
+  for(const r of M.regions){
+    const n=cnt[r.k]||0; if(!n) continue;
+    const b=document.createElement('button'); b.className='rbtn'+(st.region===r.k?' sel':'');
+    b.innerHTML=`${r.n}<em>${n}</em>`; b.onclick=()=>selectRegion(r.k);
+    b.onmouseenter=()=>hover(r.k,true); b.onmouseleave=()=>hover(r.k,false);
+    rl.appendChild(b);
+  }
+}
+function hover(k,on){ document.querySelectorAll(`#map .rg[data-r="${k}"]`).forEach(e=>e.classList.toggle('hov',on)); }
+function selectRegion(k){ st.region = st.region===k?null:k; st.shown=24; render(); document.getElementById('ptitle').scrollIntoView({behavior:'smooth',block:'nearest'}); }
+
+// ---------- フィルタ ----------
+function buildFilters(){
+  const ty=document.getElementById('types');
+  for(const t of M.types){
+    const b=document.createElement('button'); b.className='chip'; b.dataset.type=t.k; b.textContent=t.n;
+    b.onclick=()=>{ st.types.has(t.k)?st.types.delete(t.k):st.types.add(t.k); b.classList.toggle('on'); st.shown=24; render(); };
+    ty.appendChild(b);
+  }
+  const sc=document.getElementById('scenes');
+  const sr=document.getElementById('srcs');
+  for(const x of M.sources){
+    const n=V.filter(v=>v.u===x.k).length; if(!n) continue;
+    const b=document.createElement('button'); b.className='chip src'; b.style.setProperty('--c',x.col);
+    b.innerHTML=`<i></i>${esc(x.s)}<em>${n}</em>`; b.title=x.n;
+    b.onclick=()=>{ st.srcs.has(x.k)?st.srcs.delete(x.k):st.srcs.add(x.k); b.classList.toggle('on'); st.shown=24; render(); };
+    sr.appendChild(b);
+  }
+  for(const s of M.concerns){
+    const b=document.createElement('button'); b.className='chip'; b.textContent=s;
+    b.onclick=()=>{ st.scene = st.scene===s?null:s; sc.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.textContent===st.scene)); st.shown=24; render(); };
+    sc.appendChild(b);
+  }
+  const q=document.getElementById('q'); let tm;
+  q.oninput=()=>{clearTimeout(tm); tm=setTimeout(()=>{st.q=q.value.trim(); st.shown=24; render();},150);};
+  document.getElementById('len').onchange=e=>{st.len=e.target.value; st.shown=24; render();};
+  document.getElementById('sort').onchange=e=>{st.sort=e.target.value; render();};
+  document.getElementById('more').onclick=()=>{st.shown+=24; render();};
+  document.getElementById('clear').onclick=()=>{st.region=null; render();};
+  document.getElementById('pick').onclick=()=>{ const l=filtered(); if(l.length) openPlayer(l[Math.floor(Math.random()*l.length)]); };
+}
+function passFilters(v,ignoreRegion){
+  if(!ignoreRegion && st.region && !v.r.includes(st.region)) return false;
+  if(st.types.size && !v.y.some(y=>st.types.has(y))) return false;
+  if(st.srcs.size && !st.srcs.has(v.u)) return false;
+  if(st.scene && !v.c.includes(st.scene)) return false;
+  if(st.len){ const [a,b]=st.len.split('-').map(Number); if(v.s<a||v.s>=b) return false; }
+  if(st.q){ const words=st.q.toLowerCase().split(/\s+/); const hay=(v.t+' '+v.r.map(r=>RN[r]).join(' ')+' '+v.y.map(y=>TN[y]).join(' ')+' '+v.c.join(' ')+' '+SRC[v.u].n+' '+(v.h||'')).toLowerCase(); if(!words.every(w=>hay.includes(w))) return false; }
+  return true;
+}
+function filtered(){
+  const l=V.filter(v=>passFilters(v,false));
+  const s={new:(a,b)=>a.o-b.o, short:(a,b)=>a.s-b.s, long:(a,b)=>b.s-a.s}[st.sort];
+  return l.sort(s);
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function tagsHTML(v){
+  return v.y.map(y=>`<span class="tag t ${y}">${TN[y]}</span>`).join('')+v.r.map(r=>`<span class="tag">${RN[r]}</span>`).join('')+v.c.map(c=>`<span class="tag">${c}</span>`).join('');
+}
+function srcHTML(v){ const x=SRC[v.u]; return `<div class="srcline" style="--c:${x.col}"><i></i>${esc(v.h||x.s)}</div>`; }
+function render(){
+  drawMap();
+  const l=filtered();
+  document.getElementById('ptitle').textContent = st.region? RN[st.region] : '顔ぜんぶ';
+  document.getElementById('pcount').textContent = `${l.length}本`;
+  document.getElementById('clear').hidden = !st.region;
+  const g=document.getElementById('grid'); g.innerHTML='';
+  if(!l.length){ g.innerHTML='<div class="empty">条件に合う動画がありません。絞り込みをゆるめてみてください。</div>'; }
+  for(const v of l.slice(0,st.shown)){
+    const b=document.createElement('button'); b.className='v';
+    b.innerHTML=`<div class="thumb"><span class="ph">${esc(v.t.slice(0,40))}</span><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" onerror="this.remove()"><span class="dur">${v.d}</span></div><div class="vb"><div class="vt">${esc(v.t)}</div>${srcHTML(v)}<div class="tags">${tagsHTML(v)}</div></div>`;
+    b.onclick=()=>openPlayer(v);
+    g.appendChild(b);
+  }
+  document.getElementById('more').hidden = l.length<=st.shown;
+}
+
+// ---------- プレイヤー ----------
+const modal=document.getElementById('modal');
+function openPlayer(v){
+  const p=document.getElementById('mplayer');
+  const url=`https://www.youtube.com/watch?v=${v.id}`;
+  p.innerHTML = CAN_EMBED
+    ? `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(v.t)}"></iframe>`
+    : `<div class="ext"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" onerror="this.remove()"><a href="${url}" target="_blank" rel="noopener">▶ YouTubeで再生（${v.d}）</a><p>この表示環境では埋め込み再生ができないため、YouTubeで開きます</p></div>`;
+  document.getElementById('mtitle').textContent=v.t;
+  document.getElementById('mtags').innerHTML=srcHTML(v)+tagsHTML(v);
+  document.getElementById('mlink').href=url;
+  // 同じ部位・同じ種類の関連動画
+  const rel=V.filter(x=>x.id!==v.id && x.r.some(r=>v.r.includes(r)) && x.y.some(y=>v.y.includes(y)))
+             .sort((a,b)=>a.o-b.o).slice(0,5);
+  document.getElementById('related').innerHTML = rel.length? `<b>同じ部位のほかの動画</b><div class="rl"></div>`:'';
+  const rl=document.querySelector('#related .rl');
+  for(const x of rel){ const b=document.createElement('button'); b.innerHTML=`<span>${esc(x.t)}</span><span>${x.d}</span>`; b.onclick=()=>openPlayer(x); rl.appendChild(b); }
+  modal.classList.add('open'); modal.setAttribute('aria-hidden','false');
+  document.getElementById('mclose').focus();
+}
+function closePlayer(){ modal.classList.remove('open'); modal.setAttribute('aria-hidden','true'); document.getElementById('mplayer').innerHTML=''; }
+document.getElementById('mclose').onclick=closePlayer;
+modal.addEventListener('click',e=>{ if(e.target===modal) closePlayer(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && modal.classList.contains('open')) closePlayer(); });
+
+document.getElementById('total').textContent=V.length;
+document.getElementById('srclist').innerHTML=M.sources.filter(x=>x.url).map(x=>`<li>出典：<a href="${x.url}" target="_blank" rel="noopener">${esc(x.n)}</a></li>`).join('')+'<li>ほか鍼灸院・指圧師などの各チャンネル（動画カードにチャンネル名を表示）</li>';
+buildFilters(); render();
+</script>
+</body>
+</html>

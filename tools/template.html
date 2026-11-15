@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>かおマップ｜顔のセルフケア動画集</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f1ea; --paper:#fffdf9; --ink:#2f2a26; --sub:#7a6f66; --line:#e6ddd2;
+  --body:#efe4d6; --body-edge:#d9c8b4; --hov:#f6c9a8; --sel:#e0794f; --sel-ink:#fff;
+  --sage:#5f8b74; --sage-soft:#e3eee7; --chip:#f1e9df;
+  --t-acu:#5f8b74; --t-release:#c9634a; --t-train:#4f74a8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif}
+button{font-family:inherit;cursor:pointer}
+header{padding:22px 24px 8px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 20px}
+header h1{margin:0;font-size:26px;font-weight:900;letter-spacing:.02em}
+header h1 small{display:block;font-size:12px;font-weight:700;color:var(--sage);letter-spacing:.12em;margin-bottom:2px}
+header p{margin:0;color:var(--sub);font-size:13px}
+header a{color:var(--sage)}
+.wrap{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:20px;padding:12px 24px 40px;align-items:start}
+@media (max-width:860px){.wrap{grid-template-columns:1fr;padding:10px 12px 40px}header{padding:16px 14px 4px}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px}
+.mapcard{position:sticky;top:12px;padding:14px 14px 12px}
+@media (max-width:860px){.mapcard{position:static}}
+.maphead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.maphead b{font-size:14px}
+.maphead span{font-size:12px;color:var(--sub)}
+svg.body{width:100%;height:auto;display:block}
+.rg{fill:var(--body);stroke:var(--body-edge);stroke-width:1.4;transition:fill .15s;cursor:pointer}
+.rg:hover,.rg.hov{fill:var(--hov)}
+.rg.sel{fill:var(--sel);stroke:#b95634}
+.rg.none{cursor:default;fill:#f3ede6}
+.fig-label{font-size:12px;fill:var(--sub);text-anchor:middle;font-weight:700}
+.badge{pointer-events:none}
+.badge circle{fill:#fff;stroke:var(--body-edge)}
+.badge text{font-size:9.5px;font-weight:700;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.rg.sel + .badge circle{stroke:#b95634}
+.regionlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.rbtn{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:5px 10px;font-size:12.5px;color:var(--ink)}
+.rbtn em{font-style:normal;color:var(--sub);margin-left:3px;font-size:11px}
+.rbtn:hover{border-color:var(--sel)}
+.rbtn.sel{background:var(--sel);border-color:var(--sel);color:#fff}
+.rbtn.sel em{color:#ffe3d6}
+.panel{padding:16px 18px}
+.title-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:10px}
+.title-row h2{margin:0;font-size:22px;font-weight:900}
+.title-row .count{color:var(--sub);font-size:13px}
+.title-row .clear{margin-left:auto;border:none;background:none;color:var(--sage);font-size:13px;text-decoration:underline}
+.filters{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.frow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.frow .lbl{font-size:11.5px;color:var(--sub);width:66px;flex:none;font-weight:700}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px;color:var(--ink)}
+.chip.on{color:#fff;border-color:transparent;background:var(--sage)}
+.chip[data-type=acu].on{background:var(--t-acu)}
+.chip[data-type=release].on{background:var(--t-release)}
+.chip[data-type=train].on{background:var(--t-train)}
+.chip.src{display:inline-flex;align-items:center;gap:5px}
+.chip.src i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.chip.src em{font-style:normal;color:var(--sub);font-size:11px}
+.chip.src.on{background:var(--c)}
+.chip.src.on i{background:#fff}.chip.src.on em{color:#fff;opacity:.85}
+.srcline{font-size:11.5px;color:var(--sub);display:flex;align-items:center;gap:5px}
+.srcline i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.face-skin{fill:#fbf6ef;stroke:var(--body-edge);stroke-width:1.4}
+.srclist{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px}
+.srclist a{color:var(--sage)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools input{flex:1;min-width:180px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit;font-size:14px;background:#fff}
+.tools select{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;font-size:13px;background:#fff}
+.pick{border:none;background:var(--ink);color:#fff;border-radius:12px;padding:9px 14px;font-size:13px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.v{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;padding:0;display:flex;flex-direction:column;color:inherit}
+.v:hover{border-color:var(--sel);box-shadow:0 4px 14px rgba(120,80,50,.12)}
+.thumb{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#efe4d6,#e3eee7);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .ph{font-size:12px;color:var(--sub);padding:0 12px;text-align:center;line-height:1.5}
+.dur{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.72);color:#fff;font-size:11px;padding:1px 6px;border-radius:6px;font-weight:700}
+.vb{padding:9px 11px 11px;display:flex;flex-direction:column;gap:7px;flex:1}
+.vt{font-size:13.5px;line-height:1.45;font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto}
+.tag{font-size:10.5px;padding:1px 7px;border-radius:999px;background:var(--chip);color:var(--sub)}
+.tag.t{color:#fff}
+.tag.t.acu{background:var(--t-acu)}.tag.t.release{background:var(--t-release)}.tag.t.train{background:var(--t-train)}
+.more{display:block;margin:16px auto 0;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 22px;font-size:13px}
+.empty{color:var(--sub);padding:30px 0;text-align:center}
+/* player */
+.modal{position:fixed;inset:0;background:rgba(30,22,16,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.open{display:flex}
+.mbox{background:var(--paper);border-radius:18px;width:min(900px,100%);max-height:94vh;overflow:auto}
+.mplayer{aspect-ratio:16/9;background:#000;border-radius:18px 18px 0 0;overflow:hidden;position:relative}
+.mplayer iframe{width:100%;height:100%;border:0;display:block}
+.mplayer .ext{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;text-align:center;padding:20px;background:linear-gradient(135deg,#5f8b74,#e0794f)}
+.mplayer .ext img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35}
+.mplayer .ext a{position:relative;background:#fff;color:var(--ink);text-decoration:none;font-weight:900;padding:12px 22px;border-radius:999px;font-size:15px}
+.mplayer .ext p{position:relative;margin:0;font-size:12.5px;opacity:.9}
+.minfo{padding:14px 18px 18px}
+.minfo h3{margin:0 0 8px;font-size:17px;line-height:1.5}
+.mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.mrow a{color:var(--sage);font-size:13px}
+.close{border:none;background:var(--chip);border-radius:10px;padding:7px 14px;font-size:13px}
+.related{margin-top:14px}
+.related b{font-size:12.5px;color:var(--sub)}
+.related .rl{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.related button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;text-align:left;font-size:12.5px;display:flex;justify-content:space-between;gap:10px}
+.related button span:last-child{color:var(--sub);flex:none}
+footer{padding:0 24px 30px;color:var(--sub);font-size:11.5px;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <h1><small>SELF-CARE FACE MAP</small>かおマップ　顔のセルフケア動画集</h1>
+  <p>顔の気になるところをタップすると、指圧・ほぐし・トレーニングの動画が出てきます（<span id="total"></span>本／出典チャンネルで切り替えできます）</p>
+</header>
+<div class="wrap">
+  <section class="card mapcard" aria-label="かおマップ">
+    <div class="maphead"><b>部位を選ぶ</b><span>数字は動画の本数</span></div>
+    <svg class="body" viewBox="60 20 300 450" id="map" role="group"></svg>
+    <div class="regionlist" id="rlist"></div>
+  </section>
+  <section class="card panel">
+    <div class="title-row"><h2 id="ptitle">顔ぜんぶ</h2><span class="count" id="pcount"></span><button class="clear" id="clear" hidden>選択を解除</button></div>
+    <div class="filters">
+      <div class="frow"><span class="lbl">ケアの種類</span><div id="types" class="frow"></div></div>
+      <div class="frow"><span class="lbl">お悩み</span><div id="scenes" class="frow"></div></div>
+      <div class="frow"><span class="lbl">出典</span><div id="srcs" class="frow"></div></div>
+      <div class="tools">
+        <input id="q" type="search" placeholder="キーワードで探す（例：ほうれい線、ツボ、舌トレ）">
+        <select id="len"><option value="">長さ：すべて</option><option value="0-300">5分以内</option><option value="300-600">5〜10分</option><option value="600-1200">10〜20分</option><option value="1200-99999">20分以上</option></select>
+        <select id="sort"><option value="new">標準（指圧→トレーニング）</option><option value="short">短い順</option><option value="long">長い順</option></select>
+        <button class="pick" id="pick">今日のひとつ</button>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <button class="more" id="more" hidden>もっと見る</button>
+  </section>
+</div>
+<footer>部位・種類・お悩みは動画タイトルから自動で分類しています。動画の効果・効能は各発信者の説明によるもので、本ページが保証するものではありません。痛みや違和感があるときは無理をせず、医療機関に相談してください。動画の著作権は各権利者に帰属し、本ページはリンク・埋め込みによる紹介のみを行います。データ取得日：__DATE__
+<ul class="srclist" id="srclist"></ul></footer>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+    <div class="mplayer" id="mplayer"></div>
+    <div class="minfo">
+      <h3 id="mtitle"></h3>
+      <div class="tags" id="mtags"></div>
+      <div class="mrow" style="margin-top:10px"><a id="mlink" href="#" target="_blank" rel="noopener">YouTubeで開く ↗</a><button class="close" id="mclose">閉じる</button></div>
+      <div class="related" id="related"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = __DATA__;
+const V = DATA.videos, M = DATA.meta;
+const RN = Object.fromEntries(M.regions.map(r=>[r.k,r.n]));
+const TN = Object.fromEntries(M.types.map(t=>[t.k,t.n]));
+const SRC = Object.fromEntries(M.sources.map(x=>[x.k,x]));
+// 埋め込み再生は GitHub Pages / ローカル で有効。それ以外（外部iframe禁止の環境）は YouTube へリンク
+const CAN_EMBED = location.protocol==='file:' || /github\.io$|localhost|127\.0\.0\.1/.test(location.hostname);
+
+const st = {region:null, types:new Set(), srcs:new Set(), scene:null, q:'', len:'', sort:'new', shown:24};
+
+// ---------- 人体マップ ----------
+const NS='http://www.w3.org/2000/svg';
+const FIG = [
+  {x:0, label:'', parts:[
+    ['neck','<path d="M168 372 H252 V412 Q300 420 330 446 V462 H90 V446 Q120 420 168 412Z"/>',[210,436]],
+    ['ear','<ellipse cx="80" cy="238" rx="15" ry="30"/><ellipse cx="340" cy="238" rx="15" ry="30"/>',[340,238]],
+    ['scalp','<path d="M94 196 Q78 44 210 40 Q342 44 326 196 Q312 112 210 108 Q108 112 94 196Z"/>',[210,74]],
+    ['forehead','<path d="M100 192 Q112 116 210 114 Q308 116 320 192Z"/>',[210,156]],
+    ['eye','<rect x="104" y="198" width="92" height="46" rx="22"/><rect x="224" y="198" width="92" height="46" rx="22"/>',[150,221]],
+    ['nose','<path d="M200 198 H220 L236 284 Q210 300 184 284Z"/>',[210,262]],
+    ['cheek','<path d="M98 250 H186 L178 292 Q170 306 150 314 Q120 316 108 300 Q98 278 98 250Z"/><path d="M322 250 H234 L242 292 Q250 306 270 314 Q300 316 312 300 Q322 278 322 250Z"/>',[278,280]],
+    ['mouth','<ellipse cx="210" cy="322" rx="46" ry="17"/>',[210,322]],
+    ['jaw','<path d="M110 310 Q126 322 158 320 Q168 344 210 345 Q252 344 262 320 Q294 322 310 310 Q296 372 210 388 Q124 372 110 310Z"/>',[210,366]],
+  ]},
+];
+function regionCounts(){
+  const c={}; for(const v of V){ if(!passFilters(v,true)) continue; for(const r of v.r) c[r]=(c[r]||0)+1; } return c;
+}
+function drawMap(){
+  const svg=document.getElementById('map'); svg.innerHTML='';
+  const cnt=regionCounts();
+  for(const f of FIG){
+    const g=document.createElementNS(NS,'g'); g.setAttribute('transform',`translate(${f.x},0)`);
+    g.innerHTML='<path class="face-skin" d="M94 200 Q92 108 210 106 Q328 108 326 200 Q330 300 300 346 Q262 392 210 392 Q158 392 120 346 Q90 300 94 200Z"/>';
+    for(const [k,shape,bp] of f.parts){
+      const n=cnt[k]||0;
+      const sg=document.createElementNS(NS,'g');
+      sg.setAttribute('class','rg'+(st.region===k?' sel':'')+(n?'':' none'));
+      sg.dataset.r=k; sg.innerHTML=shape;
+      sg.setAttribute('tabindex', n?'0':'-1'); sg.setAttribute('role','button');
+      sg.setAttribute('aria-label',`${RN[k]}（${n}本）`);
+      const t=document.createElementNS(NS,'title'); t.textContent=`${RN[k]}　${n}本`; sg.appendChild(t);
+      if(n){
+        sg.addEventListener('click',()=>selectRegion(k));
+        sg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectRegion(k);}});
+        sg.addEventListener('mouseenter',()=>hover(k,true)); sg.addEventListener('mouseleave',()=>hover(k,false));
+      }
+      g.appendChild(sg);
+      if(bp && n){
+        const b=document.createElementNS(NS,'g'); b.setAttribute('class','badge');
+        const w=n>99?13:11;
+        b.innerHTML=`<circle cx="${bp[0]}" cy="${bp[1]}" r="${w}"/><text x="${bp[0]}" y="${bp[1]}">${n}</text>`;
+        g.appendChild(b);
+      }
+    }
+    svg.appendChild(g);
+  }
+  const rl=document.getElementById('rlist'); rl.innerHTML='';
+  for(const r of M.regions){
+    const n=cnt[r.k]||0; if(!n) continue;
+    const b=document.createElement('button'); b.className='rbtn'+(st.region===r.k?' sel':'');
+    b.innerHTML=`${r.n}<em>${n}</em>`; b.onclick=()=>selectRegion(r.k);
+    b.onmouseenter=()=>hover(r.k,true); b.onmouseleave=()=>hover(r.k,false);
+    rl.appendChild(b);
+  }
+}
+function hover(k,on){ document.querySelectorAll(`#map .rg[data-r="${k}"]`).forEach(e=>e.classList.toggle('hov',on)); }
+function selectRegion(k){ st.region = st.region===k?null:k; st.shown=24; render(); document.getElementById('ptitle').scrollIntoView({behavior:'smooth',block:'nearest'}); }
+
+// ---------- フィルタ ----------
+function buildFilters(){
+  const ty=document.getElementById('types');
+  for(const t of M.types){
+    const b=document.createElement('button'); b.className='chip'; b.dataset.type=t.k; b.textContent=t.n;
+    b.onclick=()=>{ st.types.has(t.k)?st.types.delete(t.k):st.types.add(t.k); b.classList.toggle('on'); st.shown=24; render(); };
+    ty.appendChild(b);
+  }
+  const sc=document.getElementById('scenes');
+  const sr=document.getElementById('srcs');
+  for(const x of M.sources){
+    const n=V.filter(v=>v.u===x.k).length; if(!n) continue;
+    const b=document.createElement('button'); b.className='chip src'; b.style.setProperty('--c',x.col);
+    b.innerHTML=`<i></i>${esc(x.s)}<em>${n}</em>`; b.title=x.n;
+    b.onclick=()=>{ st.srcs.has(x.k)?st.srcs.delete(x.k):st.srcs.add(x.k); b.classList.toggle('on'); st.shown=24; render(); };
+    sr.appendChild(b);
+  }
+  for(const s of M.concerns){
+    const b=document.createElement('button'); b.className='chip'; b.textContent=s;
+    b.onclick=()=>{ st.scene = st.scene===s?null:s; sc.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.textContent===st.scene)); st.shown=24; render(); };
+    sc.appendChild(b);
+  }
+  const q=document.getElementById('q'); let tm;
+  q.oninput=()=>{clearTimeout(tm); tm=setTimeout(()=>{st.q=q.value.trim(); st.shown=24; render();},150);};
+  document.getElementById('len').onchange=e=>{st.len=e.target.value; st.shown=24; render();};
+  document.getElementById('sort').onchange=e=>{st.sort=e.target.value; render();};
+  document.getElementById('more').onclick=()=>{st.shown+=24; render();};
+  document.getElementById('clear').onclick=()=>{st.region=null; render();};
+  document.getElementById('pick').onclick=()=>{ const l=filtered(); if(l.length) openPlayer(l[Math.floor(Math.random()*l.length)]); };
+}
+function passFilters(v,ignoreRegion){
+  if(!ignoreRegion && st.region && !v.r.includes(st.region)) return false;
+  if(st.types.size && !v.y.some(y=>st.types.has(y))) return false;
+  if(st.srcs.size && !st.srcs.has(v.u)) return false;
+  if(st.scene && !v.c.includes(st.scene)) return false;
+  if(st.len){ const [a,b]=st.len.split('-').map(Number); if(v.s<a||v.s>=b) return false; }
+  if(st.q){ const words=st.q.toLowerCase().split(/\s+/); const hay=(v.t+' '+v.r.map(r=>RN[r]).join(' ')+' '+v.y.map(y=>TN[y]).join(' ')+' '+v.c.join(' ')+' '+SRC[v.u].n+' '+(v.h||'')).toLowerCase(); if(!words.every(w=>hay.includes(w))) return false; }
+  return true;
+}
+function filtered(){
+  const l=V.filter(v=>passFilters(v,false));
+  const s={new:(a,b)=>a.o-b.o, short:(a,b)=>a.s-b.s, long:(a,b)=>b.s-a.s}[st.sort];
+  return l.sort(s);
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function tagsHTML(v){
+  return v.y.map(y=>`<span class="tag t ${y}">${TN[y]}</span>`).join('')+v.r.map(r=>`<span class="tag">${RN[r]}</span>`).join('')+v.c.map(c=>`<span class="tag">${c}</span>`).join('');
+}
+function srcHTML(v){ const x=SRC[v.u]; return `<div class="srcline" style="--c:${x.col}"><i></i>${esc(v.h||x.s)}</div>`; }
+function render(){
+  drawMap();
+  const l=filtered();
+  document.getElementById('ptitle').textContent = st.region? RN[st.region] : '顔ぜんぶ';
+  document.getElementById('pcount').textContent = `${l.length}本`;
+  document.getElementById('clear').hidden = !st.region;
+  const g=document.getElementById('grid'); g.innerHTML='';
+  if(!l.length){ g.innerHTML='<div class="empty">条件に合う動画がありません。絞り込みをゆるめてみてください。</div>'; }
+  for(const v of l.slice(0,st.shown)){
+    const b=document.createElement('button'); b.className='v';
+    b.innerHTML=`<div class="thumb"><span class="ph">${esc(v.t.slice(0,40))}</span><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" onerror="this.remove()"><span class="dur">${v.d}</span></div><div class="vb"><div class="vt">${esc(v.t)}</div>${srcHTML(v)}<div class="tags">${tagsHTML(v)}</div></div>`;
+    b.onclick=()=>openPlayer(v);
+    g.appendChild(b);
+  }
+  document.getElementById('more').hidden = l.length<=st.shown;
+}
+
+// ---------- プレイヤー ----------
+const modal=document.getElementById('modal');
+function openPlayer(v){
+  const p=document.getElementById('mplayer');
+  const url=`https://www.youtube.com/watch?v=${v.id}`;
+  p.innerHTML = CAN_EMBED
+    ? `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(v.t)}"></iframe>`
+    : `<div class="ext"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" onerror="this.remove()"><a href="${url}" target="_blank" rel="noopener">▶ YouTubeで再生（${v.d}）</a><p>この表示環境では埋め込み再生ができないため、YouTubeで開きます</p></div>`;
+  document.getElementById('mtitle').textContent=v.t;
+  document.getElementById('mtags').innerHTML=srcHTML(v)+tagsHTML(v);
+  document.getElementById('mlink').href=url;
+  // 同じ部位・同じ種類の関連動画
+  const rel=V.filter(x=>x.id!==v.id && x.r.some(r=>v.r.includes(r)) && x.y.some(y=>v.y.includes(y)))
+             .sort((a,b)=>a.o-b.o).slice(0,5);
+  document.getElementById('related').innerHTML = rel.length? `<b>同じ部位のほかの動画</b><div class="rl"></div>`:'';
+  const rl=document.querySelector('#related .rl');
+  for(const x of rel){ const b=document.createElement('button'); b.innerHTML=`<span>${esc(x.t)}</span><span>${x.d}</span>`; b.onclick=()=>openPlayer(x); rl.appendChild(b); }
+  modal.classList.add('open'); modal.setAttribute('aria-hidden','false');
+  document.getElementById('mclose').focus();
+}
+function closePlayer(){ modal.classList.remove('open'); modal.setAttribute('aria-hidden','true'); document.getElementById('mplayer').innerHTML=''; }
+document.getElementById('mclose').onclick=closePlayer;
+modal.addEventListener('click',e=>{ if(e.target===modal) closePlayer(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && modal.classList.contains('open')) closePlayer(); });
+
+document.getElementById('total').textContent=V.length;
+document.getElementById('srclist').innerHTML=M.sources.filter(x=>x.url).map(x=>`<li>出典：<a href="${x.url}" target="_blank" rel="noopener">${esc(x.n)}</a></li>`).join('')+'<li>ほか鍼灸院・指圧師などの各チャンネル（動画カードにチャンネル名を表示）</li>';
+buildFilters(); render();
+</script>
+</body>
+</html>
