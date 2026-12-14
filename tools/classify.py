@@ -47,6 +47,9 @@ CONCERNS = [
 ]
 
 PLATFORM = {"salonkanau": "ig"}
+# Instagramで埋め込み再生できる投稿（音源の権利などで埋め込み不可の投稿はリンクで開く）
+import os
+IG_EMBED = set(open(os.path.join(os.path.dirname(__file__), "ig_embeddable.txt")).read().split())
 
 def secs(d):
     if not d: return 0
@@ -68,7 +71,7 @@ for line in open(sys.argv[1], encoding="utf-8"):
         regs.append("whole")
     types = [k for k, _, rx in TYPES if re.search(rx, title)] or [DEFAULT_TYPE[src]]
     cons = [k for k, rx in CONCERNS if re.search(rx, title)]
-    out.append({"id": vid, "t": title.strip(), "d": dur, "s": secs(dur), "u": src, "r": regs, "y": types, "c": cons, "o": len(out), **({"p": PLATFORM[src]} if src in PLATFORM else {}), **({"h": ch} if ch else {})})
+    out.append({"id": vid, "t": title.strip(), "d": dur, "s": secs(dur), "u": src, "r": regs, "y": types, "c": cons, "o": len(out), **({"p": PLATFORM[src]} if src in PLATFORM else {}), **({"x": 1} if src in PLATFORM and vid not in IG_EMBED else {}), **({"h": ch} if ch else {})})
 
 meta = {
     "regions": [{"k": k, "n": n} for k, n, _ in REGIONS] + [{"k": WHOLE[0], "n": WHOLE[1]}],

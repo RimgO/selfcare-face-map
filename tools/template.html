@@ -96,6 +96,8 @@ svg.body{width:100%;height:auto;display:block}
 .mplayer{aspect-ratio:16/9;background:#000;border-radius:18px 18px 0 0;overflow:hidden;position:relative}
 .mplayer iframe{width:100%;height:100%;border:0;display:block}
 .mplayer.ig{aspect-ratio:auto;height:min(78vh,720px);background:#fff}
+.mplayer.ig.link{height:auto;aspect-ratio:16/9}
+.mplayer .ext.ig{background:linear-gradient(135deg,#f9ce34,#ee2a7b 55%,#6228d7)}
 .mplayer .ext{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;text-align:center;padding:20px;background:linear-gradient(135deg,#5f8b74,#e0794f)}
 .mplayer .ext img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35}
 .mplayer .ext a{position:relative;background:#fff;color:var(--ink);text-decoration:none;font-weight:900;padding:12px 22px;border-radius:999px;font-size:15px}
@@ -286,7 +288,7 @@ function render(){
   for(const v of l.slice(0,st.shown)){
     const b=document.createElement('button'); b.className='v';
     b.innerHTML= v.p==='ig'
-      ? `<div class="thumb ig"><span class="ph">${esc(v.t.slice(0,44))}</span><span class="dur">Instagram リール</span></div>`
+      ? `<div class="thumb ig"><span class="ph">${esc(v.t.slice(0,44))}</span><span class="dur">${v.x?'Instagramで見る ↗':'Instagram リール'}</span></div>`
       : `<div class="thumb"><span class="ph">${esc(v.t.slice(0,40))}</span><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" onerror="this.remove()"><span class="dur">${v.d}</span></div>`;
     b.innerHTML+=`<div class="vb"><div class="vt">${esc(v.t)}</div>${srcHTML(v)}<div class="tags">${tagsHTML(v)}</div></div>`;
     b.onclick=()=>openPlayer(v);
@@ -301,10 +303,10 @@ function openPlayer(v){
   const p=document.getElementById('mplayer');
   const ig=v.p==='ig';
   const url= ig?`https://www.instagram.com/reel/${v.id}/`:`https://www.youtube.com/watch?v=${v.id}`;
-  p.classList.toggle('ig',ig);
+  p.classList.toggle('ig',ig); p.classList.toggle('link', ig && (!CAN_EMBED || !!v.x));
   p.innerHTML = ig
-    ? (CAN_EMBED ? `<iframe src="https://www.instagram.com/reel/${v.id}/embed/" allowfullscreen scrolling="no" title="${esc(v.t)}"></iframe>`
-                 : `<div class="ext"><a href="${url}" target="_blank" rel="noopener">▶ Instagramで見る</a><p>この表示環境では埋め込み再生ができないため、Instagramで開きます</p></div>`)
+    ? (CAN_EMBED && !v.x ? `<iframe src="https://www.instagram.com/reel/${v.id}/embed/" allowfullscreen scrolling="no" title="${esc(v.t)}"></iframe>`
+                 : `<div class="ext ig"><a href="${url}" target="_blank" rel="noopener">▶ Instagramで見る</a><p>${v.x?'この投稿は投稿者の設定によりページ内で再生できないため、Instagramで開きます':'この表示環境では埋め込み再生ができないため、Instagramで開きます'}</p></div>`)
     : CAN_EMBED
     ? `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(v.t)}"></iframe>`
     : `<div class="ext"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" onerror="this.remove()"><a href="${url}" target="_blank" rel="noopener">▶ YouTubeで再生（${v.d}）</a><p>この表示環境では埋め込み再生ができないため、YouTubeで開きます</p></div>`;
