@@ -78,6 +78,8 @@ svg.body{width:100%;height:auto;display:block}
 .thumb{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#efe4d6,#e3eee7);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .thumb .ph{font-size:12px;color:var(--sub);padding:0 12px;text-align:center;line-height:1.5}
+.thumb.ig{background:linear-gradient(135deg,#f9ce34,#ee2a7b 55%,#6228d7)}
+.thumb.ig .ph{color:#fff;font-weight:700;font-size:13px}
 .dur{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.72);color:#fff;font-size:11px;padding:1px 6px;border-radius:6px;font-weight:700}
 .vb{padding:9px 11px 11px;display:flex;flex-direction:column;gap:7px;flex:1}
 .vt{font-size:13.5px;line-height:1.45;font-weight:700;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -93,6 +95,7 @@ svg.body{width:100%;height:auto;display:block}
 .mbox{background:var(--paper);border-radius:18px;width:min(900px,100%);max-height:94vh;overflow:auto}
 .mplayer{aspect-ratio:16/9;background:#000;border-radius:18px 18px 0 0;overflow:hidden;position:relative}
 .mplayer iframe{width:100%;height:100%;border:0;display:block}
+.mplayer.ig{aspect-ratio:auto;height:min(78vh,720px);background:#fff}
 .mplayer .ext{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;text-align:center;padding:20px;background:linear-gradient(135deg,#5f8b74,#e0794f)}
 .mplayer .ext img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35}
 .mplayer .ext a{position:relative;background:#fff;color:var(--ink);text-decoration:none;font-weight:900;padding:12px 22px;border-radius:999px;font-size:15px}
@@ -113,7 +116,7 @@ footer{padding:0 24px 30px;color:var(--sub);font-size:11.5px;line-height:1.7}
 <body>
 <header>
   <h1><small>SELF-CARE FACE MAP</small>かおマップ　顔のセルフケア動画集</h1>
-  <p>顔の気になるところをタップすると、指圧・ほぐし・トレーニングの動画が出てきます（<span id="total"></span>本／出典チャンネルで切り替えできます）</p>
+  <p>顔の気になるところをタップすると、指圧・ほぐし・トレーニングの動画が出てきます（<span id="total"></span>本／YouTube・Instagramの出典で切り替えできます）</p>
 </header>
 <div class="wrap">
   <section class="card mapcard" aria-label="かおマップ">
@@ -258,7 +261,7 @@ function passFilters(v,ignoreRegion){
   if(st.types.size && !v.y.some(y=>st.types.has(y))) return false;
   if(st.srcs.size && !st.srcs.has(v.u)) return false;
   if(st.scene && !v.c.includes(st.scene)) return false;
-  if(st.len){ const [a,b]=st.len.split('-').map(Number); if(v.s<a||v.s>=b) return false; }
+  if(st.len && v.s){ const [a,b]=st.len.split('-').map(Number); if(v.s<a||v.s>=b) return false; }
   if(st.q){ const words=st.q.toLowerCase().split(/\s+/); const hay=(v.t+' '+v.r.map(r=>RN[r]).join(' ')+' '+v.y.map(y=>TN[y]).join(' ')+' '+v.c.join(' ')+' '+SRC[v.u].n+' '+(v.h||'')).toLowerCase(); if(!words.every(w=>hay.includes(w))) return false; }
   return true;
 }
@@ -282,7 +285,10 @@ function render(){
   if(!l.length){ g.innerHTML='<div class="empty">条件に合う動画がありません。絞り込みをゆるめてみてください。</div>'; }
   for(const v of l.slice(0,st.shown)){
     const b=document.createElement('button'); b.className='v';
-    b.innerHTML=`<div class="thumb"><span class="ph">${esc(v.t.slice(0,40))}</span><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" onerror="this.remove()"><span class="dur">${v.d}</span></div><div class="vb"><div class="vt">${esc(v.t)}</div>${srcHTML(v)}<div class="tags">${tagsHTML(v)}</div></div>`;
+    b.innerHTML= v.p==='ig'
+      ? `<div class="thumb ig"><span class="ph">${esc(v.t.slice(0,44))}</span><span class="dur">Instagram リール</span></div>`
+      : `<div class="thumb"><span class="ph">${esc(v.t.slice(0,40))}</span><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" onerror="this.remove()"><span class="dur">${v.d}</span></div>`;
+    b.innerHTML+=`<div class="vb"><div class="vt">${esc(v.t)}</div>${srcHTML(v)}<div class="tags">${tagsHTML(v)}</div></div>`;
     b.onclick=()=>openPlayer(v);
     g.appendChild(b);
   }
@@ -293,19 +299,24 @@ function render(){
 const modal=document.getElementById('modal');
 function openPlayer(v){
   const p=document.getElementById('mplayer');
-  const url=`https://www.youtube.com/watch?v=${v.id}`;
-  p.innerHTML = CAN_EMBED
+  const ig=v.p==='ig';
+  const url= ig?`https://www.instagram.com/reel/${v.id}/`:`https://www.youtube.com/watch?v=${v.id}`;
+  p.classList.toggle('ig',ig);
+  p.innerHTML = ig
+    ? (CAN_EMBED ? `<iframe src="https://www.instagram.com/reel/${v.id}/embed/" allowfullscreen scrolling="no" title="${esc(v.t)}"></iframe>`
+                 : `<div class="ext"><a href="${url}" target="_blank" rel="noopener">▶ Instagramで見る</a><p>この表示環境では埋め込み再生ができないため、Instagramで開きます</p></div>`)
+    : CAN_EMBED
     ? `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${esc(v.t)}"></iframe>`
     : `<div class="ext"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" onerror="this.remove()"><a href="${url}" target="_blank" rel="noopener">▶ YouTubeで再生（${v.d}）</a><p>この表示環境では埋め込み再生ができないため、YouTubeで開きます</p></div>`;
   document.getElementById('mtitle').textContent=v.t;
   document.getElementById('mtags').innerHTML=srcHTML(v)+tagsHTML(v);
-  document.getElementById('mlink').href=url;
+  document.getElementById('mlink').href=url; document.getElementById('mlink').textContent= ig?'Instagramで開く ↗':'YouTubeで開く ↗';
   // 同じ部位・同じ種類の関連動画
   const rel=V.filter(x=>x.id!==v.id && x.r.some(r=>v.r.includes(r)) && x.y.some(y=>v.y.includes(y)))
              .sort((a,b)=>a.o-b.o).slice(0,5);
   document.getElementById('related').innerHTML = rel.length? `<b>同じ部位のほかの動画</b><div class="rl"></div>`:'';
   const rl=document.querySelector('#related .rl');
-  for(const x of rel){ const b=document.createElement('button'); b.innerHTML=`<span>${esc(x.t)}</span><span>${x.d}</span>`; b.onclick=()=>openPlayer(x); rl.appendChild(b); }
+  for(const x of rel){ const b=document.createElement('button'); b.innerHTML=`<span>${esc(x.t)}</span><span>${x.d||'リール'}</span>`; b.onclick=()=>openPlayer(x); rl.appendChild(b); }
   modal.classList.add('open'); modal.setAttribute('aria-hidden','false');
   document.getElementById('mclose').focus();
 }
